@@ -10,7 +10,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 config = tomllib.loads((root / "netlify.toml").read_text())
-assert config == {"build": {"publish": "."}}, "static build must stay command/plugin-free"
+assert config == {"build": {"publish": ".", "ignore": "sh .github/netlify/ignore-build.sh"}}, "static build must stay command/plugin-free (WEB-057: only the release-trigger ignore is allowed)"
 vercel = json.loads((root / "vercel.json").read_text())
 redirects = []
 for line in (root / "_redirects").read_text().splitlines():

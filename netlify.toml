@@ -1,3 +1,6 @@
 [build]
   publish = "."
+  # WEB-057 / K-H1: üretim derlemesi yalnız açık tetikte (`release:` commit satırı ya da
+  # `release-*` etiketi) koşar; çıkış 0 derlemeyi iptal eder. Üretim dışı bağlamlar değişmez.
+  ignore = "sh .github/netlify/ignore-build.sh"
 # Pure static HTML; no framework plugin, functions or paid build required.

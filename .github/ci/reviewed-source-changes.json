@@ -29,6 +29,13 @@
       "candidateSha256": "1b5bb3871cb87936783d49ec67a64928fce1a58cc8d796314ea8ce2f601c09fd",
       "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
       "reason": "Regenerate only the inline script hash for the reviewed presentation-copy delta; preserve all CSP directives, headers and redirects. 2026-10-20 approved A3 candidate receipt alignment: user-approved eight-locale Links candidate and matching inline-script hash; candidate source only, not publication, provider, security or store acceptance. Immutable published baseline stays unchanged; final local receipt commit and web workflow pin are owned by root. 2026-10-20 approved theme and 14-language candidate: complete model source-to-target reviews, local synthetic tests and Next build evidence in workspace/implementation-01-2026-10-19/theme-14-acceptance. Browser theme/14-language acceptance remains open after user interruption; no native-speaker, real-device, provider, live DB/mail, security scan or publication acceptance. 2026-10-23: regenerate the second inline script hash after the courseTagline copy change. 2026-10-24 G1 privacy (Ekip-1 third-party audit): Google Fonts stylesheet and preconnects removed so no visitor request reaches fonts.googleapis.com / fonts.gstatic.com; CSP drops those origins; local font fallbacks only; inline scripts and their hashes unchanged."
+    },
+    {
+      "path": "netlify.toml",
+      "publishedSha256": "11f894239d0fc8e18bffffc758238fd53c1407f795e3c08c015d3e6f9d0e05a6",
+      "candidateSha256": "57f6c51eb1766739919f5a97efed773486c048e88fb5dd42b3c8c582a145bb12",
+      "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
+      "reason": "WEB-057: netlify.toml build.ignore (release: trigger) and contract allowance; candidate-only."
     }
   ]
 }
