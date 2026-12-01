@@ -45,6 +45,8 @@ jobs:
         run: |
           node --test .github/ci/locale-contract.test.cjs
           python3 .github/ci/locale-html-contract.py
+      - name: Validate the release-trigger build ignore and PR title gate (WEB-057)
+        run: python3 -B -O .github/ci/test-netlify-ignore.py
       - name: Validate Netlify hosting and package parity
         run: python3 .github/ci/netlify-contract.py "$RUNNER_TEMP/links-static" > "$RUNNER_TEMP/links-static-manifest.json"
       - name: Record static package identity in free job logs
@@ -55,3 +57,21 @@ jobs:
           cat "$RUNNER_TEMP/links-static-manifest.json"
           sha256sum "$RUNNER_TEMP/links-static"/*
           echo "No Actions artifact or cache upload; exact static package and source guards remain mandatory."
+  deploy-gate:
+    # WEB-057 / K-H1: main'e giden PR başlığında `[skip netlify]` ya da `release:` yoksa kırmızı.
+    # Başlık düzenlenince iş yeniden koşmaz (`edited` dinlenmez); düzelttikten sonra boş commit ya da
+    # kapat-yeniden-ac. Zorunlu kontrol yapmak depo ayarıdır (bu dosyanın dışında).
+    name: Deploy gate ([skip netlify] or release:)
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: PR title carries the deploy intent
+        run: python3 -I .github/ci/deploy-title-gate.py
