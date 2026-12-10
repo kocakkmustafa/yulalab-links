@@ -5,7 +5,7 @@
     {
       "path": "README.md",
       "publishedSha256": "90ebeeeb2c904007cc44b3f9751122896d95f0eb49a70bece0c17a4d65d81960",
-      "candidateSha256": "7277023152943d733da2dab15f94d157bf013ea77cc3a726d61a4622612622a7",
+      "candidateSha256": "19d0049041da08f4de674ff6bb29c4a36350f808b68ad8828e05261b2eaaa2a3",
       "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
       "reason": "Correct historical main/Netlify/public evidence and PR4 preview/merge boundaries; no provider action or new publication acceptance. 2026-10-12 local public-copy correction: Record fresh live HTML/source parity and distinguish the unpublished local candidate; preserve registry dates, CSP and provider hold. Local candidate only; no publication or provider acceptance. 2026-10-20 approved theme and 14-language candidate: complete model source-to-target reviews, local synthetic tests and Next build evidence in workspace/implementation-01-2026-10-19/theme-14-acceptance. Browser theme/14-language acceptance remains open after user interruption; no native-speaker, real-device, provider, live DB/mail, security scan or publication acceptance."
     },
@@ -22,13 +22,6 @@
       "candidateSha256": "9795d888fde2f4ed1e56e9de16a23d050bf076403999bb82ca2e303cf238ec4a",
       "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
       "reason": "Align TR/EN cards with current development scope: BF on hold; Braavo/LifeOS earlier release distinction; Motion course materials under development with teaching/device/store validation open; preserve registry, fallback, freshness, URLs and attribution gate. 2026-10-20 approved A3 candidate receipt alignment: user-approved eight-locale Links candidate and matching inline-script hash; candidate source only, not publication, provider, security or store acceptance. Immutable published baseline stays unchanged; final local receipt commit and web workflow pin are owned by root. 2026-10-20 approved theme and 14-language candidate: complete model source-to-target reviews, local synthetic tests and Next build evidence in workspace/implementation-01-2026-10-19/theme-14-acceptance. Browser theme/14-language acceptance remains open after user interruption; no native-speaker, real-device, provider, live DB/mail, security scan or publication acceptance. 2026-10-23: Motion courseTagline (14 locales) follows the sales-open decision: camera coaching closed; first module free; remaining lessons by App Store / Google Play subscription. 2026-10-24 G1 privacy (Ekip-1 third-party audit): Google Fonts stylesheet and preconnects removed so no visitor request reaches fonts.googleapis.com / fonts.gstatic.com; CSP drops those origins; local font fallbacks only; inline scripts and their hashes unchanged."
-    },
-    {
-      "path": "vercel.json",
-      "publishedSha256": "1d62512ea66d29b3d27f2941f83cde605af32524ebebe3b36d96ff813fee310f",
-      "candidateSha256": "1b5bb3871cb87936783d49ec67a64928fce1a58cc8d796314ea8ce2f601c09fd",
-      "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
-      "reason": "Regenerate only the inline script hash for the reviewed presentation-copy delta; preserve all CSP directives, headers and redirects. 2026-10-20 approved A3 candidate receipt alignment: user-approved eight-locale Links candidate and matching inline-script hash; candidate source only, not publication, provider, security or store acceptance. Immutable published baseline stays unchanged; final local receipt commit and web workflow pin are owned by root. 2026-10-20 approved theme and 14-language candidate: complete model source-to-target reviews, local synthetic tests and Next build evidence in workspace/implementation-01-2026-10-19/theme-14-acceptance. Browser theme/14-language acceptance remains open after user interruption; no native-speaker, real-device, provider, live DB/mail, security scan or publication acceptance. 2026-10-23: regenerate the second inline script hash after the courseTagline copy change. 2026-10-24 G1 privacy (Ekip-1 third-party audit): Google Fonts stylesheet and preconnects removed so no visitor request reaches fonts.googleapis.com / fonts.gstatic.com; CSP drops those origins; local font fallbacks only; inline scripts and their hashes unchanged."
     },
     {
       "path": "netlify.toml",

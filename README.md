@@ -36,7 +36,7 @@ source registry SHA-256: 95768aac9494edaa01372f9a714ffc25f6c32d655436b776d8e2e0a
 | `/ostinato` | `#ostinato` | Araştırma |
 | `/choreia` | `#choreia` | Araştırma |
 
-Kısa alias'lar `vercel.json` içinde hash rotalarına yönlenir. Router browser back/forward, keyboard navigation ve ürün bazlı `document.title` davranışını korur.
+Kısa alias'lar `_redirects` içinde hash rotalarına yönlenir. Router browser back/forward, keyboard navigation ve ürün bazlı `document.title` davranışını korur.
 
 ## Güvenlik ve dayanıklılık
 
@@ -68,6 +68,6 @@ Son Netlify integration metadata kaydı (3 Ekim) boş Git settings ve sıfır bu
 
 TR/EN düğmesi `?lang=tr` / `?lang=en` ile aynı ürün hash hedefini korur. Ortak destek `support@yulalab.com`; holding, ürün ve JavaScript kapalı yüzeylerinde erişilebilir. Mağaza bağlantıları güncel doğrulamaya göre açılır; süresi dolmuş kayıtlar, listelenmeyen platformlar ve gerçek “yakında” kayıtları ayrı etiketlenir. Registry yenilemesi odak ve kaydırma konumunu korur.
 
-`netlify.toml`, `_redirects` ve `_headers` statik Netlify sözleşmesidir. 19 kısa yol Vercel yönlendirmeleriyle eşleşir. Yayın paketine yalnız `index.html`, `robots.txt`, `sitemap.xml`, `_redirects` ve `_headers` alınır; build komutu/Next eklentisi/function gerekmez. Mevcut domain'in HTTP/header/redirect kabulü yeni kaynak adayının yayını değildir; yeni aday production'a alınmadı.
+`netlify.toml`, `_redirects` ve `_headers` statik Netlify sözleşmesidir. 19 kısa yol `_redirects` içindedir (302). Yayın paketine yalnız `index.html`, `robots.txt`, `sitemap.xml`, `_redirects` ve `_headers` alınır; build komutu/Next eklentisi/function gerekmez. Mevcut domain'in HTTP/header/redirect kabulü yeni kaynak adayının yayını değildir; yeni aday production'a alınmadı.
 
 Son yerel doğrulama: 21 JSDOM normal kullanım kontrolü ve mevcut statik HTML/rota sözleşmesi geçti. Bunlar gerçek tarayıcı yerleşimi, canlı yönlendirme veya final güvenlik kabulü değildir. Gerçek tarayıcı isteği yerel HTTP sunucusuna ulaşamadığı için mobil ve provider kabulü açık kaldı.

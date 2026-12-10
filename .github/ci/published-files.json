@@ -35,10 +35,6 @@
     {
       "path": "sitemap.xml",
       "sha256": "0f38b3e85a92cb649df1edcfcaf51963055c224f2d035b23130ffd5da1c2f2da"
-    },
-    {
-      "path": "vercel.json",
-      "sha256": "1d62512ea66d29b3d27f2941f83cde605af32524ebebe3b36d96ff813fee310f"
     }
   ]
 }

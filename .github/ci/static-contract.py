@@ -7,7 +7,7 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 
-expected_files = ('README.md', 'index.html', 'robots.txt', 'sitemap.xml', 'vercel.json')
+expected_files = ('README.md', 'index.html', 'robots.txt', 'sitemap.xml')
 for name in expected_files:
     path = Path(name)
     assert path.is_file() and path.stat().st_size > 0, f'missing or empty: {name}'
@@ -94,21 +94,31 @@ date.fromisoformat(lastmods[0])
 assert 'Sitemap: https://links.yulalab.com/sitemap.xml' in robots_text
 assert re.search(r'^Allow:\s*/\s*$', robots_text, re.MULTILINE)
 
-vercel = json.loads(Path('vercel.json').read_text(encoding='utf-8'))
-assert vercel['cleanUrls'] is True and vercel['trailingSlash'] is False
-redirects = vercel['redirects']
+redirects = []
+for line in Path('_redirects').read_text(encoding='utf-8').splitlines():
+    source, destination, status = line.split()
+    redirects.append({'source': source, 'destination': destination, 'status': status})
 sources = [item['source'] for item in redirects]
 assert len(sources) == len(set(sources))
 redirect_fragments = set()
 for item in redirects:
-    assert item['permanent'] is False
+    assert item['status'] == '302'
     destination = item['destination']
     assert destination.startswith('/#'), f'non-local redirect: {destination}'
     fragment = destination[2:]
     assert fragment in fragments, f'unknown redirect fragment: {fragment}'
     redirect_fragments.add(fragment)
 assert fragments <= redirect_fragments
-headers = {entry['key']: entry['value'] for rule in vercel['headers'] for entry in rule['headers']}
+headers = {}
+current = None
+for line in Path('_headers').read_text(encoding='utf-8').splitlines():
+    if not line.strip():
+        continue
+    if not line.startswith(' '):
+        current = line
+    elif current == '/*':
+        key, value = line.strip().split(':', 1)
+        headers[key] = value.strip()
 csp = headers['Content-Security-Policy']
 for directive in ("default-src 'none'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'none'"):
     assert directive in csp
