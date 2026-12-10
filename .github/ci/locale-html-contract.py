@@ -81,12 +81,10 @@ digests=[base64.b64encode(hashlib.sha256(''.join(script['chunks']).encode()).dig
 assert len(set(digests))==2
 html_csp=[m['content'] for m in p.meta if m.get('http-equiv','').lower()=='content-security-policy']
 netlify_csp=[line.split(':',1)[1].strip() for line in (root/'_headers').read_text().splitlines() if line.strip().lower().startswith('content-security-policy:')]
-vercel=json.loads((root/'vercel.json').read_text())
-vercel_csp=[header['value'] for rule in vercel['headers'] for header in rule['headers'] if header['key'].lower()=='content-security-policy']
-assert len(html_csp)==len(netlify_csp)==len(vercel_csp)==1
-for name,policy in [('HTML',html_csp[0]),('Netlify',netlify_csp[0]),('Vercel',vercel_csp[0])]:
+assert len(html_csp)==len(netlify_csp)==1
+for name,policy in [('HTML',html_csp[0]),('Netlify',netlify_csp[0])]:
     directives=[part.strip().split() for part in policy.split(';') if part.strip()]
     script_src=[tokens[1:] for tokens in directives if tokens[0]=='script-src']
     assert script_src==[["'sha256-"+digest+"'" for digest in digests]], name+': script-src must be the exact two-script hash set'
     assert not any(token in ["'unsafe-inline'","'unsafe-eval'"] for token in script_src[0])
-print(json.dumps({'result':'PASS','locales':14,'noscript_product_link_cells':product_link_cells,'ui_key_cells':588,'product_presentation_pairs':112,'product_presentation_texts':224,'og_alternates':13,'inline_script_count':2,'inline_script_sha256_base64':digests,'csp_exact_surfaces':['HTML','Netlify','Vercel'],'limit':'Parsed HTML/catalogue only; no browser, layout, assistive technology, physical device, provider, deploy or translation expert acceptance.'},ensure_ascii=False))
+print(json.dumps({'result':'PASS','locales':14,'noscript_product_link_cells':product_link_cells,'ui_key_cells':588,'product_presentation_pairs':112,'product_presentation_texts':224,'og_alternates':13,'inline_script_count':2,'inline_script_sha256_base64':digests,'csp_exact_surfaces':['HTML','Netlify'],'limit':'Parsed HTML/catalogue only; no browser, layout, assistive technology, physical device, provider, deploy or translation expert acceptance.'},ensure_ascii=False))

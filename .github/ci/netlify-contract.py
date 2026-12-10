@@ -11,13 +11,11 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 config = tomllib.loads((root / "netlify.toml").read_text())
 assert config == {"build": {"publish": ".", "ignore": "sh .github/netlify/ignore-build.sh"}}, "static build must stay command/plugin-free (WEB-057: only the release-trigger ignore is allowed)"
-vercel = json.loads((root / "vercel.json").read_text())
 redirects = []
 for line in (root / "_redirects").read_text().splitlines():
     source, destination, status = line.split()
     assert status == "302"
     redirects.append({"source": source, "destination": destination, "permanent": False})
-assert redirects == vercel["redirects"], "Netlify and Vercel short links diverged"
 assert len(redirects) == 19
 
 rules = {}
@@ -34,8 +32,17 @@ for line in (root / "_headers").read_text().splitlines():
         key, value = line.strip().split(":", 1)
         assert key not in rules[current], "duplicate header"
         rules[current][key] = value.strip()
-expected = {h["key"]: h["value"] for h in vercel["headers"][0]["headers"]}
-assert rules["/*"] == expected, "global hosting headers diverged"
+# vercel.json no longer exists to mirror: pin the global header set here instead (CSP is
+# additionally pinned to the inline script hashes below and by static/locale contracts).
+expected = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+}
+assert set(rules["/*"]) == set(expected) | {"Content-Security-Policy"}, "global hosting header set diverged"
+assert {k: v for k, v in rules["/*"].items() if k != "Content-Security-Policy"} == expected, "global hosting headers diverged"
 cache = {"Cache-Control": "public, max-age=0, must-revalidate"}
 assert rules["/"] == rules["/index.html"] == cache
 assert set(rules) == {"/*", "/", "/index.html"}

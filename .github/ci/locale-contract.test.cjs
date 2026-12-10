@@ -388,9 +388,9 @@ test('synthetic attribution follows a later language change rather than the init
   assert.equal(JSON.parse(await b.beacons[1].body.text()).locale,'ar');
 });
 
-test('both exact script digests are pinned in HTML, Netlify and Vercel; attribution remains off',()=>{
+test('both exact script digests are pinned in HTML and Netlify headers; attribution remains off',()=>{
   assert.equal(scripts.length,2);
-  for(const name of ['index.html','_headers','vercel.json']){
+  for(const name of ['index.html','_headers']){
     const source=fs.readFileSync(path.join(repo,name),'utf8');
     const directive=source.match(/script-src ([^;]+)/)[1];
     const actual=[...directive.matchAll(/'sha256-([^']+)'/g)].map(match=>match[1]);
@@ -399,7 +399,7 @@ test('both exact script digests are pinned in HTML, Netlify and Vercel; attribut
     assert.deepEqual(directive.trim().split(/\s+/),expected.map(digest=>"'sha256-"+digest+"'"),name+': no additional script sources');
     assert.ok(!/unsafe-inline|unsafe-eval|https?:/.test(directive),name);
   }
-  const vercel=JSON.parse(fs.readFileSync(path.join(repo,'vercel.json'),'utf8'));
-  assert.equal(vercel.redirects.length,19);
+  const redirects=fs.readFileSync(path.join(repo,'_redirects'),'utf8').split('\n').filter(line=>line.trim());
+  assert.equal(redirects.length,19);
   assert.ok(!html.includes('locale:\'tr\', page:'));assert.ok(/var ENABLED = false;/.test(inline));
 });
