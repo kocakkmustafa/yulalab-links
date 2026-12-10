@@ -108,7 +108,10 @@ for item in redirects:
     fragment = destination[2:]
     assert fragment in fragments, f'unknown redirect fragment: {fragment}'
     redirect_fragments.add(fragment)
-assert fragments <= redirect_fragments
+# WEB-036: Burun Farki short links (/burunfarki, /burunfark, /bf) are removed on purpose.
+assert fragments - {'burunfarki'} <= redirect_fragments
+assert 'burunfarki' not in redirect_fragments, 'Burun Farki short links must stay removed'
+assert not {'/burunfarki', '/burunfark', '/bf'} & set(sources)
 headers = {}
 current = None
 for line in Path('_headers').read_text(encoding='utf-8').splitlines():

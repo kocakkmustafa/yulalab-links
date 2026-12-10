@@ -400,6 +400,6 @@ test('both exact script digests are pinned in HTML and Netlify headers; attribut
     assert.ok(!/unsafe-inline|unsafe-eval|https?:/.test(directive),name);
   }
   const redirects=fs.readFileSync(path.join(repo,'_redirects'),'utf8').split('\n').filter(line=>line.trim());
-  assert.equal(redirects.length,19);
+  assert.equal(redirects.length,16);
   assert.ok(!html.includes('locale:\'tr\', page:'));assert.ok(/var ENABLED = false;/.test(inline));
 });

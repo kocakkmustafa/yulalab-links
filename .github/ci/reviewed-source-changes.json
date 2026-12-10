@@ -5,7 +5,7 @@
     {
       "path": "README.md",
       "publishedSha256": "90ebeeeb2c904007cc44b3f9751122896d95f0eb49a70bece0c17a4d65d81960",
-      "candidateSha256": "19d0049041da08f4de674ff6bb29c4a36350f808b68ad8828e05261b2eaaa2a3",
+      "candidateSha256": "52dc09963ebb45b0d2a2dd5c47e696eca4880235593e6424f05886e45de853cd",
       "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
       "reason": "Correct historical main/Netlify/public evidence and PR4 preview/merge boundaries; no provider action or new publication acceptance. 2026-10-12 local public-copy correction: Record fresh live HTML/source parity and distinguish the unpublished local candidate; preserve registry dates, CSP and provider hold. Local candidate only; no publication or provider acceptance. 2026-10-20 approved theme and 14-language candidate: complete model source-to-target reviews, local synthetic tests and Next build evidence in workspace/implementation-01-2026-10-19/theme-14-acceptance. Browser theme/14-language acceptance remains open after user interruption; no native-speaker, real-device, provider, live DB/mail, security scan or publication acceptance."
     },
@@ -29,6 +29,13 @@
       "candidateSha256": "57f6c51eb1766739919f5a97efed773486c048e88fb5dd42b3c8c582a145bb12",
       "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
       "reason": "WEB-057: netlify.toml build.ignore (release: trigger) and contract allowance; candidate-only."
+    },
+    {
+      "path": "_redirects",
+      "publishedSha256": "0d2fb9bd922821b27249b8022fae49f54162c07bd362b4f5d03ce27e39173474",
+      "candidateSha256": "a9921bdc290a6eda3a851342d03914f79e2adb117f654aac3b02d621e495b139",
+      "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
+      "reason": "WEB-036: remove the three Burun Farki short links (/burunfarki, /burunfark, /bf); remaining 16 short links stay 302. Candidate only; no publication or provider acceptance."
     }
   ]
 }
