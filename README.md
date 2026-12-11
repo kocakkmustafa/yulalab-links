@@ -5,7 +5,7 @@
 Site ile aynı 14 arayüz dili: `tr,en,es-419,pt-BR,de,fr,ja,ar,it,ko,id,pl,hi,zh-Hans`. Native dil seçimi ürün hash'ini korur; açık/koyu/sistem seçimi yalnız bu origin'de `yula.appearance.v1` olarak tutulur. JavaScript kapalı yüzeyde 14 dilin ürün, ana site, destek ve gizlilik bağlantıları bulunur. Tarihli dizin kaydı, mağazanın canlı kontrolü veya yeni yayın kabulü değildir. [Güncel yerel kanıt ve açık kapılar](../workspace/implementation-01-2026-10-19/theme-14-acceptance/REPORT.tr.md). Aşağıdaki yayın/source/CI okumaları kendi tarihli checkpoint'leridir; yeni push veya deploy yapılmadı.
 
 
-YULA Lab ürün dizini ve doğrulanmış bağlantı hub'ı. Vanilla HTML/CSS/JS kullanır; build ve çalışma zamanı bağımlılığı yoktur. Görsel STAMP düzeni dondurulmuştur.
+Yula Lab ürün dizini ve doğrulanmış bağlantı hub'ı. Vanilla HTML/CSS/JS kullanır; build ve çalışma zamanı bağımlılığı yoktur. Görsel STAMP düzeni dondurulmuştur.
 
 ## Public truth sözleşmesi
 
@@ -14,13 +14,13 @@ YULA Lab ürün dizini ve doğrulanmış bağlantı hub'ı. Vanilla HTML/CSS/JS 
 - Ağ cevabı JSON değilse, Vercel Attack Challenge içeriyorsa, tarih/şema/URL doğrulaması geçmiyorsa veya fetch başarısızsa sayfa fail-closed son bilinen snapshot'a döner.
 - Teknik registry uyarısı sabit bir alt şerit olarak gösterilmez; ağ/veri hatalarında güvenli fallback davranışı korunur. Tarihi dolmuş web/store yüzeyi `current/live` kabul edilmez ve dış CTA olarak render edilmez.
 - Registry metni HTML olarak işlenmez; text escape edilir. Yüzey URL'leri ürün + yüzey türü bazlı HTTPS host allowlist'inden geçer. Registry sosyal hesap üretemez.
-- Doğrulanmış sosyal allowlist yalnız YULA Lab X ve Instagram hesaplarını içerir. Diğer kutular güvenli `SOON` durumundadır.
+- Doğrulanmış sosyal allowlist yalnız Yula Lab X ve Instagram hesaplarını içerir. Diğer kutular güvenli `SOON` durumundadır.
 
 Son bilinen canonical snapshot:
 
 ```text
-verifiedAt: 2026-08-21
-source registry SHA-256: 95768aac9494edaa01372f9a714ffc25f6c32d655436b776d8e2e0a555db7cab
+verifiedAt: 2026-12-04
+source registry SHA-256: f74697bfb86ccaea72d61c98ed98993e593a5d8e101a14fc2951187463c9dda6
 ```
 
 ## Rotalar
@@ -28,12 +28,11 @@ source registry SHA-256: 95768aac9494edaa01372f9a714ffc25f6c32d655436b776d8e2e0a
 | Canonical route | Hash route | Lifecycle |
 |---|---|---|
 | `/braavolabs` | `#braavolabs` | Beta |
-| `/burunfarki` | `#burunfarki` | Canlı · Türkiye 18+ |
 | `/lifeos` | `#lifeos` | Canlı |
 | `/gravita` | `#gravita` | Araştırma |
 | `/lissom` | `#lissom` | Araştırma |
 | `/jablab` | `#jablab` | Araştırma |
-| `/ostinato` | `#ostinato` | Araştırma |
+| `/ostinato` | `#ostinato` | Canlı |
 | `/choreia` | `#choreia` | Araştırma |
 
 Kısa alias'lar `_redirects` içinde hash rotalarına yönlenir. Router browser back/forward, keyboard navigation ve ürün bazlı `document.title` davranışını korur.
@@ -45,6 +44,18 @@ Kısa alias'lar `_redirects` içinde hash rotalarına yönlenir. Router browser 
 - Attribution varsayılan kapalıdır. Açıldığında UTM session sözleşmesi, `product_view`, `product_primary_cta` ve `store_outbound` event sınıflandırması korunur; ürün host allowlist'i güncel registry yüzeylerinden türetilir.
 - JavaScript kapalıyken güvenli YULA ürün sayfaları, snapshot tarihi ve hash görünür. Offline/fetch-failure durumunda aynı deterministic renderer fallback snapshot'ını kullanır.
 - `prefers-reduced-motion`, 320 px tek-sütun davranışı, görünür focus ve ana içerik landmark'ı desteklenir.
+
+## Gömülü kayıt üretimi
+
+Gömülü yedek kayıt, `<noscript>` ürün listeleri (14 dil) ve CSP `script-src` özetleri tek adımda üretilir:
+
+```bash
+python3 .github/ci/build-embedded.py            # üretir; tekrar koşunca fark çıkmaz
+python3 .github/ci/build-embedded.py --check    # CI: üretilen içerik bayatsa kırmızı
+python3 .github/ci/build-embedded.py --registry <yulalab-web>/public/portfolio-registry.json   # kaydı tazele, sonra üret
+```
+
+Kaynak `.github/ci/portfolio-registry.json`, yulalab-web `public/portfolio-registry.json` dosyasının bayt kopyasıdır. Üretilen bölgeler `index.html` (işaretli gömülü kayıt, noscript listeleri, meta CSP), `_headers` (CSP) ve bu dosyanın snapshot satırlarıdır; elle düzenlenmez. Üretilen dosyaların değişmesi `reviewed-source-changes.json` içindeki aday SHA-256 değerlerinin de yenilenmesini gerektirir (`verify-published-source.py` denetler).
 
 ## Lokal doğrulama
 
@@ -68,6 +79,6 @@ Son Netlify integration metadata kaydı (3 Ekim) boş Git settings ve sıfır bu
 
 TR/EN düğmesi `?lang=tr` / `?lang=en` ile aynı ürün hash hedefini korur. Ortak destek `support@yulalab.com`; holding, ürün ve JavaScript kapalı yüzeylerinde erişilebilir. Mağaza bağlantıları güncel doğrulamaya göre açılır; süresi dolmuş kayıtlar, listelenmeyen platformlar ve gerçek “yakında” kayıtları ayrı etiketlenir. Registry yenilemesi odak ve kaydırma konumunu korur.
 
-`netlify.toml`, `_redirects` ve `_headers` statik Netlify sözleşmesidir. 19 kısa yol `_redirects` içindedir (302). Yayın paketine yalnız `index.html`, `robots.txt`, `sitemap.xml`, `_redirects` ve `_headers` alınır; build komutu/Next eklentisi/function gerekmez. Mevcut domain'in HTTP/header/redirect kabulü yeni kaynak adayının yayını değildir; yeni aday production'a alınmadı.
+`netlify.toml`, `_redirects` ve `_headers` statik Netlify sözleşmesidir. 16 kısa yol `_redirects` içindedir (302); Burun Farkı kısayolları (`/burunfarki`, `/burunfark`, `/bf`) WEB-036 ile kaldırıldı ve bu adlar için ilk yanıt yönlendirmesiz 404'tür. Yayın paketine yalnız `index.html`, `robots.txt`, `sitemap.xml`, `_redirects` ve `_headers` alınır; build komutu/Next eklentisi/function gerekmez. Mevcut domain'in HTTP/header/redirect kabulü yeni kaynak adayının yayını değildir; yeni aday production'a alınmadı.
 
 Son yerel doğrulama: 21 JSDOM normal kullanım kontrolü ve mevcut statik HTML/rota sözleşmesi geçti. Bunlar gerçek tarayıcı yerleşimi, canlı yönlendirme veya final güvenlik kabulü değildir. Gerçek tarayıcı isteği yerel HTTP sunucusuna ulaşamadığı için mobil ve provider kabulü açık kaldı.

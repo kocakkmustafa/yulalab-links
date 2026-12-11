@@ -13,7 +13,10 @@ for name in expected_files:
     assert path.is_file() and path.stat().st_size > 0, f'missing or empty: {name}'
     subprocess.run(['git', 'ls-files', '--error-unmatch', name], check=True, stdout=subprocess.DEVNULL)
 
-slugs = ('braavolabs', 'burunfarki', 'lifeos', 'gravita', 'lissom', 'jablab', 'ostinato', 'choreia')
+slugs = ('braavolabs', 'lifeos', 'gravita', 'lissom', 'jablab', 'ostinato', 'choreia')
+# WEB-036: Burun Farki is off the showcase. Its three short links are gone on purpose.
+removed_slugs = ('burunfarki',)
+removed_short_links = ('/burunfarki', '/burunfark', '/bf')
 fragments = {'holding', *slugs}
 html_text = Path('index.html').read_text(encoding='utf-8')
 readme_text = Path('README.md').read_text(encoding='utf-8')
@@ -44,7 +47,7 @@ parser.close()
 assert not parser.duplicate_ids, f'duplicate ids: {sorted(parser.duplicate_ids)}'
 assert {'app', 'noscript-title'} <= parser.ids
 assert '<main id="app"' in html_text
-assert '<title>YULA Lab — Bağlantılar</title>' in html_text
+assert '<title>Yula Lab — Bağlantılar</title>' in html_text
 
 external_hrefs = {href for _, href, _ in parser.hrefs if href.startswith('https://')}
 for slug in slugs:
@@ -109,6 +112,21 @@ for item in redirects:
     assert fragment in fragments, f'unknown redirect fragment: {fragment}'
     redirect_fragments.add(fragment)
 assert fragments <= redirect_fragments
+# Removed slugs: no short link, no wildcard/placeholder rule that could answer for them. With none
+# of these the host's first response for /burunfarki, /burunfark and /bf is 404 with no redirect
+# (a static contract; the live status code is a deploy-time readback, not proven here).
+for source in sources:
+    assert not any(ch in source for ch in '*:'), f'catch-all or placeholder redirect would answer removed short links: {source}'
+for short_link in removed_short_links:
+    assert short_link not in sources, f'removed short link is back: {short_link}'
+assert not redirect_fragments & set(removed_slugs), 'no redirect may point at a removed product'
+route_table = readme_text.split('## Rotalar', 1)[1].split('\n## ', 1)[0]
+assert not any(slug in route_table.lower() for slug in removed_slugs), \
+    'removed product must not be a canonical route in the README route table'
+for slug in removed_slugs:
+    assert f'/projects/{slug}' not in html_text, f'removed product still linked: {slug}'
+    assert not re.search(rf"^\s*{slug}\s*:", html_text, re.MULTILINE), f'removed product still has presentation: {slug}'
+    assert f"'{slug}'" not in html_text, f'removed product still referenced in the hub script: {slug}'
 headers = {}
 current = None
 for line in Path('_headers').read_text(encoding='utf-8').splitlines():

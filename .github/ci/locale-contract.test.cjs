@@ -12,11 +12,11 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match=>m
 const inline = scripts.find(script=>script.includes('const L10N = '));
 const appearanceBoot = scripts.find(script=>script!==inline);
 const locales = ['tr','en','es-419','pt-BR','de','fr','ja','ar','it','ko','id','pl','hi','zh-Hans'];
-const keys = ['holding','bl','bf','lo','gravita','lissom','jablab','ostinato','choreia'];
+const keys = ['holding','bl','lo','gravita','lissom','jablab','ostinato','choreia'];
 
 function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=false, blockedStorageRead=false,
   blockedStorageWrite=false, network='pending', enabled=false, search, hash='#lifeos', browserLanguages,
-  browserLanguage='tr', osDark=false, blockedHistory=false} = {}){
+  browserLanguage='tr', osDark=false, blockedHistory=false, clock='2026-12-11T09:00:00Z'} = {}){
   const listeners = {}, windowListeners = {}, mediaListeners = [], requests = [], beacons = [], writes = [], historyEntries = [], historyWrites = [], scrolls = [];
   let location = new URL('https://links.yulalab.com/' + (search === undefined ? '?lang='+locale : search) + hash);
   let dark = osDark;
@@ -59,7 +59,7 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
     get innerHTML(){return this.text;}
   };
   const rootClasses=new Set();
-  doc={documentElement:{lang:'tr',dir:'ltr',dataset:{},style:{},classList:{toggle(name,on){if(on)rootClasses.add(name);else rootClasses.delete(name);},contains:name=>rootClasses.has(name)}},title:'YULA Lab — Links',activeElement:null,
+  doc={documentElement:{lang:'tr',dir:'ltr',dataset:{},style:{},classList:{toggle(name,on){if(on)rootClasses.add(name);else rootClasses.delete(name);},contains:name=>rootClasses.has(name)}},title:'Yula Lab — Links',activeElement:null,
     getElementById(id){return id==='app'?app:pages.get(id)||null;},
     querySelector(selector){
       if(selector==='.page.active') return [...pages.values()].find(p=>p.active)||null;
@@ -81,7 +81,7 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
   const history={pushState(state,title,url){if(blockedHistory)throw Error('history unavailable');historyEntries.push(location.href);historyWrites.push(['push',String(url)]);location=new URL(url,location);},replaceState(state,title,url){if(blockedHistory)throw Error('history unavailable');historyWrites.push(['replace',String(url)]);location=new URL(url,location);}};
   const media={get matches(){return dark;},addEventListener(name,fn){if(name==='change')mediaListeners.push(fn);}};
   const window={get location(){return location;},scrollX:0,scrollY:0,scrollTo(value){scrolls.push(value);},matchMedia(query){return query==='(prefers-color-scheme: dark)'?media:{matches:false};},addEventListener(name,fn){(windowListeners[name]||=[]).push(fn);}};
-  class FixedDate extends Date {constructor(...args){super(...(args.length?args:['2026-10-20T09:00:00Z']));}static now(){return Date.parse('2026-10-20T09:00:00Z');}}
+  class FixedDate extends Date {constructor(...args){super(...(args.length?args:[clock]));}static now(){return Date.parse(clock);}}
   let resolveFetch, rejectFetch;
   const fetchResult = new Promise((resolve,reject)=>{resolveFetch=resolve;rejectFetch=reject;});
   const context={window,document:doc,history,localStorage:storage,sessionStorage:{getItem:k=>session.get(k)||null,setItem:(k,v)=>session.set(k,v)},URL,URLSearchParams,Intl,Date:FixedDate,Set,Map,TextEncoder,Uint8Array,Blob,
@@ -105,12 +105,12 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
 for(const locale of locales){
-  test(locale+': actual nine route renderers, localized copy, direction and metadata',()=>{
+  test(locale+': actual eight route renderers, localized copy, direction and metadata',()=>{
     const b=boot({locale});const h=b.hub,c=h.L10N[locale];
     assert.equal(h.locale,locale);assert.equal(b.doc.documentElement.lang,locale);assert.equal(b.doc.documentElement.dir,locale==='ar'?'rtl':'ltr');
-    assert.equal(Object.keys(c.ui).length,42);assert.equal(Object.keys(c.products).length,8);
+    assert.equal(Object.keys(c.ui).length,41);assert.equal(Object.keys(c.products).length,7);
     assert.ok(Object.values(c.ui).every(value=>typeof value==='string'&&value.trim()&&!/TODO|FIXME/.test(value)));
-    assert.equal(b.pages.size,9);
+    assert.equal(b.pages.size,8);
     assert.ok(b.pages.get('pg-holding').html.includes(c.ui.title));
     for(const key of keys){
       const rendered=key==='holding'?h.holdingHTML():h.brandHTML(key);
@@ -127,9 +127,9 @@ for(const locale of locales){
     assert.ok(b.app.innerHTML.includes('dir="ltr"'));assert.equal(b.beacons.length,0);assert.equal(b.session.size,0);
   });
 
-  test(locale+': rejected registry keeps the localized saved directory and stale status',async()=>{
-    const b=boot({locale,network:'reject'});await flush();
-    assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,9);
+  test(locale+': rejected registry keeps the localized saved directory and stale status once the embedded windows lapse',async()=>{
+    const b=boot({locale,network:'reject',clock:'2027-02-01T09:00:00Z'});await flush();
+    assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,8);
     assert.ok(b.hub.registryStatusHTML().includes(b.hub.L10N[locale].ui.registryUnavailable));
     const life=b.hub.models.find(m=>m.slug==='lifeos');
     assert.equal(life.storeStates.ios,'stale');assert.equal(life.stores.ios,null);
@@ -137,9 +137,20 @@ for(const locale of locales){
     assert.equal(b.requests.length,1);assert.equal(b.requests[0].options.credentials,'omit');
   });
 
+  test(locale+': embedded registry is current at the fixed date, lists Ostinato live and no Burun Farki',async()=>{
+    const b=boot({locale,network:'reject'});await flush();
+    assert.equal(b.hub.state,'fallback');assert.equal(JSON.stringify(b.hub.models.map(m=>m.slug).sort()),JSON.stringify(['braavolabs','choreia','gravita','jablab','lifeos','lissom','ostinato']));
+    const ostinato=b.hub.models.find(m=>m.slug==='ostinato');
+    assert.equal(ostinato.lifecycle,'live');assert.equal(ostinato.storeStates.ios,'live');assert.equal(ostinato.stores.ios,'https://apps.apple.com/app/id6794717868');
+    assert.ok(ostinato.type.startsWith(b.hub.L10N[locale].products.ostinato[1]+' · '+b.hub.L10N[locale].ui.live));
+    assert.equal(ostinato.tagline,b.hub.L10N[locale].ui.ostinatoTagline);
+    assert.ok(!/Burun|burunfark/i.test(b.app.innerHTML));assert.ok(!b.app.innerHTML.includes('YULA Lab'));
+    assert.equal(JSON.stringify(b.hub.models.slice(0,3).map(m=>m.slug)),JSON.stringify(['braavolabs','lifeos','ostinato']));
+  });
+
   test(locale+': successful synthetic registry uses dated current links and local copy',async()=>{
     const b=boot({locale});const fixture=JSON.parse(JSON.stringify(b.hub.FALLBACK_REGISTRY));
-    for(const p of fixture.products){p.updatedAt='2026-10-20';for(const item of [...p.surfaces,...p.claims]){item.verifiedAt='2026-10-20';item.expiresAt='2026-10-21';}}
+    for(const p of fixture.products){p.updatedAt='2026-12-11';for(const item of [...p.surfaces,...p.claims]){item.verifiedAt='2026-12-11';item.expiresAt='2026-12-12';}}
     b.response(fixture);await flush();
     assert.equal(b.hub.state,'network');assert.ok(b.app.innerHTML.includes(b.hub.L10N[locale].ui.registryReady));
     assert.equal(b.hub.models.find(m=>m.slug==='lifeos').stores.ios,'https://apps.apple.com/app/id6771527233');
@@ -310,7 +321,7 @@ test('appearance focus and route survive locale and asynchronous directory refre
   const afterLocale=b.pages.get('pg-lo').appearance;
   assert.notEqual(afterLocale,select);assert.equal(b.doc.activeElement,afterLocale);assert.equal(afterLocale.value,'dark');
   const fixture=JSON.parse(JSON.stringify(b.hub.FALLBACK_REGISTRY));
-  for(const product of fixture.products){product.updatedAt='2026-10-20';for(const item of [...product.surfaces,...product.claims]){item.verifiedAt='2026-10-20';item.expiresAt='2026-10-21';}}
+  for(const product of fixture.products){product.updatedAt='2026-12-11';for(const item of [...product.surfaces,...product.claims]){item.verifiedAt='2026-12-11';item.expiresAt='2026-12-12';}}
   b.response(fixture);await flush();
   assert.equal(b.hub.state,'network');assert.ok(b.pages.get('pg-lo').active);
   assert.equal(b.doc.activeElement,b.pages.get('pg-lo').appearance);assert.notEqual(b.doc.activeElement,afterLocale);
@@ -364,7 +375,7 @@ test('delegated native selection and in-hub navigation keep the locale contract 
 
 test('non-JSON response fails into localized fallback without replacing the directory',async()=>{
   const b=boot({locale:'fr'});b.response('<html>offline</html>','text/html');await flush();
-  assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,9);assert.ok(b.app.innerHTML.includes(b.hub.L10N.fr.ui.registryUnavailable));
+  assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,8);assert.ok(b.app.innerHTML.includes(b.hub.L10N.fr.ui.registryUnavailable));
 });
 
 for(const unsafeURL of ['javascript:alert(1)','https://apps.apple.com.attacker.invalid/app/fixture','https://fixture:fixture@apps.apple.com/app/fixture']){
@@ -372,8 +383,8 @@ for(const unsafeURL of ['javascript:alert(1)','https://apps.apple.com.attacker.i
     const b=boot({locale:'pl'});const fixture=JSON.parse(JSON.stringify(b.hub.FALLBACK_REGISTRY));
     fixture.products.find(product=>product.slug==='lifeos').surfaces.find(surface=>surface.kind==='ios').url=unsafeURL;
     b.response(fixture);await flush();
-    assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,9);
-    assert.ok(!b.app.innerHTML.includes(unsafeURL));assert.equal(b.hub.models.find(model=>model.slug==='lifeos').stores.ios,null);
+    assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,8);
+    assert.ok(!b.app.innerHTML.includes(unsafeURL));assert.equal(b.hub.models.find(model=>model.slug==='lifeos').stores.ios,'https://apps.apple.com/app/id6771527233');
     assert.ok(b.app.innerHTML.includes(b.hub.L10N.pl.ui.registryUnavailable));
     assert.equal(b.requests.length,1);assert.equal(b.beacons.length,0);
   });
@@ -400,6 +411,6 @@ test('both exact script digests are pinned in HTML and Netlify headers; attribut
     assert.ok(!/unsafe-inline|unsafe-eval|https?:/.test(directive),name);
   }
   const redirects=fs.readFileSync(path.join(repo,'_redirects'),'utf8').split('\n').filter(line=>line.trim());
-  assert.equal(redirects.length,19);
+  assert.equal(redirects.length,16);
   assert.ok(!html.includes('locale:\'tr\', page:'));assert.ok(/var ENABLED = false;/.test(inline));
 });

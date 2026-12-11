@@ -1,0 +1,254 @@
+{
+  "generatedAt": "static",
+  "asOf": "2026-12-04",
+  "schema": {
+    "version": 2,
+    "notes": "asOf is the site-zone date (Europe/Istanbul) this file was generated for. For every claim whose expiresAt is before asOf, the exporter removes the narration: statementTr, statementEn, scopeTr and scopeEn are empty strings, figures and figureWords are removed, publishableAsPresentTense is false, presentation is \"withheld\" and withheldReason is \"verification-window-closed\"; id, claimState, source, owner, verifiedAt and expiresAt are kept. The file can go stale after asOf (a claim can lapse after the build): a consumer MUST NOT show a claim statement or figure when expiresAt < today (site zone) and must treat presentation \"withheld\" as no statement. CI (export-public-registry --check) fails when a claim lapsed after asOf while the file still carries its statement; fix: regenerate with `npm run export:registry` and commit."
+  },
+  "products": [
+    {
+      "slug": "braavolabs",
+      "name": "Braavolabs",
+      "lifecycle": "beta",
+      "surfaces": [
+        {
+          "kind": "web",
+          "url": "https://braavolabs.com",
+          "status": "live",
+          "source": "https://braavolabs.com (public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/ with 200; title 'Cross-vendor AI, under your control. | Braavolabs'; https://braavolabs.com/legal/account-deletion redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code, final address and title only, page content (pricing, claims) not read; authenticated features not reverified)",
+          "verifiedAt": "2026-12-04",
+          "expiresAt": "2027-01-19"
+        },
+        {
+          "kind": "ios",
+          "url": "https://apps.apple.com/us/app/braavolabs/id6771440905",
+          "status": "live",
+          "source": "https://itunes.apple.com/lookup?id=6771440905&country=us (US and TR public Apple lookup on 2026-12-02: resultCount=1, Braavolabs 1.2.0 (current version released 2026-11-24), Free, minimum iOS 17.0; store page https://apps.apple.com/us/app/braavolabs/id6771440905 returned 200; listing availability only)",
+          "verifiedAt": "2026-12-02",
+          "expiresAt": "2027-01-17"
+        }
+      ],
+      "primaryCta": {
+        "labelTr": "Braavolabs'ı incele",
+        "labelEn": "Explore Braavolabs",
+        "url": "/projects/braavolabs"
+      },
+      "screenshots": [],
+      "claims": [
+        {
+          "id": "braavolabs-primitive-count",
+          "claimState": "source_verified",
+          "verificationMethod": "source_review",
+          "buildOrCommit": "braavolabs/platform@99109610bc52 (main, temiz ağaç, 2026-11-14)",
+          "publishableAsPresentTense": true,
+          "figures": [
+            "9"
+          ],
+          "figureWords": {
+            "9": {
+              "tr": "Dokuz",
+              "en": "Nine"
+            }
+          },
+          "statementTr": "Dokuz primitif: ACQUISITION, SALES, DELIVERY, CONTENT, OPERATIONS, FINANCE, ANALYTICS, MEMORY, GOVERNANCE.",
+          "statementEn": "Nine primitives: ACQUISITION, SALES, DELIVERY, CONTENT, OPERATIONS, FINANCE, ANALYTICS, MEMORY, GOVERNANCE.",
+          "evidenceKind": "source-code-verified",
+          "source": "ventures/braavolabs/platform/packages/core/src/constants/primitives.ts",
+          "scopeTr": "Primitif tipi/adı sayısı; kombinasyon uzayının büyüklüğü değil.",
+          "scopeEn": "The number of primitive types by name; not the size of the combination space.",
+          "owner": "braavolabs",
+          "verifiedAt": "2026-11-14",
+          "expiresAt": "2027-01-13"
+        },
+        {
+          "id": "braavolabs-provider-count",
+          "claimState": "source_verified",
+          "verificationMethod": "source_review",
+          "buildOrCommit": "braavolabs/platform@99109610bc52 (main, temiz ağaç, 2026-11-14)",
+          "publishableAsPresentTense": true,
+          "figures": [
+            "14"
+          ],
+          "statementTr": "14 LLM sağlayıcısı (BYOK) — 2026-11-14 itibarıyla.",
+          "statementEn": "14 LLM providers (BYOK) — as of 2026-11-14.",
+          "evidenceKind": "source-code-verified",
+          "source": "ventures/braavolabs/platform/packages/api/src/services/ai-client.ts (AIProviderType, PROVIDER_MODELS)",
+          "scopeTr": "Desteklenen sağlayıcı sayısı; her sağlayıcının her modelinin aynı kalitede test edildiği iddiası değil.",
+          "scopeEn": "The number of supported providers; not a claim that every model from every provider is tested to the same standard.",
+          "owner": "braavolabs",
+          "verifiedAt": "2026-11-14",
+          "expiresAt": "2027-01-13"
+        },
+        {
+          "id": "braavolabs-combination-space",
+          "claimState": "source_verified",
+          "verificationMethod": "source_review",
+          "buildOrCommit": "braavolabs/platform@99109610bc52 (main, temiz ağaç, 2026-11-14)",
+          "publishableAsPresentTense": true,
+          "statementTr": "Geniş (şablonsuz) birleşim uzayı — sistemde sabit bir adım/derinlik tavanı var (MAX_STEPS_PER_RUN=50), matematiksel olarak sınırsız değil.",
+          "statementEn": "An open-ended (template-free) combination space — the system has a fixed step/depth cap (MAX_STEPS_PER_RUN=50), not mathematically unlimited.",
+          "evidenceKind": "source-code-verified",
+          "source": "ventures/braavolabs/platform/packages/api/src/modules/pipeline/runner.ts (MAX_STEPS_PER_RUN) + router.ts (maxDelegationDepth)",
+          "scopeTr": "Teknik kapasite tavanı; kullanıcı deneyimindeki pratik çeşitlilik iddiası değil.",
+          "scopeEn": "A technical capacity ceiling; not a claim about the practical variety a user experiences.",
+          "owner": "braavolabs",
+          "verifiedAt": "2026-11-14",
+          "expiresAt": "2027-01-13"
+        }
+      ],
+      "privacyUrl": "/privacy/braavolabs",
+      "supportUrl": "/support",
+      "deleteAccountUrl": "https://www.braavolabs.com/legal/account-deletion",
+      "deleteAccountSource": "https://braavolabs.com/legal/account-deletion (public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code and final address only, page content not read)",
+      "deleteAccountVerifiedAt": "2026-12-04",
+      "deleteAccountExpiresAt": "2027-01-19",
+      "updatedAt": "2026-12-04"
+    },
+    {
+      "slug": "lifeos",
+      "name": "LifeOS",
+      "lifecycle": "live",
+      "surfaces": [
+        {
+          "kind": "ios",
+          "url": "https://apps.apple.com/app/id6771527233",
+          "status": "live",
+          "source": "https://itunes.apple.com/lookup?id=6771527233&country=us (US and TR public Apple lookup on 2026-11-18: resultCount=1, LifeOS: Personal Life Tracker 1.6.1 (released 2026-11-15), Free, minimum iOS 16.0; store page https://apps.apple.com/app/id6771527233 returned 200; listing availability only)",
+          "verifiedAt": "2026-11-18",
+          "expiresAt": "2027-01-17"
+        },
+        {
+          "kind": "android",
+          "url": "",
+          "status": "coming-soon",
+          "source": "https://play.google.com/store/apps/details?id=com.mustafakaankocak.lifeos&hl=tr (public readback on 2026-11-18: HTTP 404, no public Play listing; consistent with coming-soon) + ventures/yulalab-com/site/src/data/projects/lifeos.ts links array code comment (Play link hidden until production track is live)",
+          "verifiedAt": "2026-11-18",
+          "expiresAt": "2027-01-17"
+        }
+      ],
+      "primaryCta": {
+        "labelTr": "LifeOS'u incele",
+        "labelEn": "Explore LifeOS",
+        "url": "/projects/lifeos"
+      },
+      "screenshots": [],
+      "claims": [
+        {
+          "id": "lifeos-on-device-encryption",
+          "claimState": "source_verified",
+          "verificationMethod": "source_review",
+          "buildOrCommit": "lifeos/app@8e7e10ecaa74 (develop, temiz ağaç, 2026-11-14)",
+          "publishableAsPresentTense": true,
+          "figures": [
+            "AES-256"
+          ],
+          "statementTr": "Cihaz-üstü veritabanı AES-256 ile şifrelenir (256-bit anahtar, güvenli rastgele üretim); bulut senkronu bu sürümde kapalı.",
+          "statementEn": "The on-device database is encrypted with AES-256 (256-bit key, cryptographically secure generation); cloud sync is turned off in this release.",
+          "evidenceKind": "source-code-verified",
+          "source": "ventures/lifeos/app/lib/core/database/encryption_key_manager.dart + db_factory.dart + core/services/sync_enabled_provider.dart",
+          "scopeTr": "Şifreleme mekanizması ve anahtar üretimi; 'SQLCipher' adı artık literal kütüphane değil, sqlite3mc'nin SQLCipher-uyumlu modu (PRAGMA cipher='sqlcipher') — işlevsel olarak aynı, isimlendirme tarihsel.",
+          "scopeEn": "The encryption mechanism and key derivation; the name 'SQLCipher' no longer refers to that literal library but to sqlite3mc's SQLCipher-compatible mode (PRAGMA cipher='sqlcipher') — functionally the same, the naming is historical.",
+          "owner": "lifeos",
+          "verifiedAt": "2026-11-14",
+          "expiresAt": "2027-01-13"
+        }
+      ],
+      "privacyUrl": "/privacy/lifeos",
+      "supportUrl": "/support",
+      "deleteAccountUrl": "/delete-account/lifeos",
+      "deleteAccountSource": "src/app/[locale]/delete-account/lifeos/page.tsx (own-site route in this repository)",
+      "updatedAt": "2026-12-04"
+    },
+    {
+      "slug": "gravita",
+      "name": "Gravita",
+      "lifecycle": "research",
+      "surfaces": [],
+      "primaryCta": {
+        "labelTr": "Gravita'yı incele",
+        "labelEn": "Explore Gravita",
+        "url": "/projects/gravita"
+      },
+      "screenshots": [],
+      "claims": [],
+      "privacyUrl": "/privacy/motion",
+      "supportUrl": "/support",
+      "updatedAt": "2026-08-19"
+    },
+    {
+      "slug": "lissom",
+      "name": "Lissom",
+      "lifecycle": "research",
+      "surfaces": [],
+      "primaryCta": {
+        "labelTr": "Lissom'ı incele",
+        "labelEn": "Explore Lissom",
+        "url": "/projects/lissom"
+      },
+      "screenshots": [],
+      "claims": [],
+      "privacyUrl": "/privacy/motion",
+      "supportUrl": "/support",
+      "updatedAt": "2026-08-19"
+    },
+    {
+      "slug": "jablab",
+      "name": "JabLab",
+      "lifecycle": "research",
+      "surfaces": [],
+      "primaryCta": {
+        "labelTr": "JabLab'ı incele",
+        "labelEn": "Explore JabLab",
+        "url": "/projects/jablab"
+      },
+      "screenshots": [],
+      "claims": [],
+      "privacyUrl": "/privacy/motion",
+      "supportUrl": "/support",
+      "updatedAt": "2026-08-19"
+    },
+    {
+      "slug": "ostinato",
+      "name": "Ostinato",
+      "lifecycle": "live",
+      "surfaces": [
+        {
+          "kind": "ios",
+          "url": "https://apps.apple.com/app/id6794717868",
+          "status": "live",
+          "source": "https://itunes.apple.com/lookup?id=6794717868&country=tr (public Apple lookup on 2026-12-01: resultCount=1, Ostinato: Music Practice 1.0.2 (current version released 2026-11-24), Free, minimum iOS 15.0; listing availability only; no Google Play listing exists)",
+          "verifiedAt": "2026-12-01",
+          "expiresAt": "2027-01-30"
+        }
+      ],
+      "primaryCta": {
+        "labelTr": "Ostinato'yu incele",
+        "labelEn": "Explore Ostinato",
+        "url": "/projects/ostinato"
+      },
+      "screenshots": [],
+      "claims": [],
+      "privacyUrl": "/privacy/motion",
+      "supportUrl": "/support",
+      "deleteAccountUrl": "/delete-account/motion",
+      "deleteAccountSource": "src/app/[locale]/delete-account/motion/page.tsx (own-site route; its description names Ostinato among the apps sharing the Motion account)",
+      "updatedAt": "2026-12-04"
+    },
+    {
+      "slug": "choreia",
+      "name": "Choreia",
+      "lifecycle": "research",
+      "surfaces": [],
+      "primaryCta": {
+        "labelTr": "Choreia'yı incele",
+        "labelEn": "Explore Choreia",
+        "url": "/projects/choreia"
+      },
+      "screenshots": [],
+      "claims": [],
+      "privacyUrl": "/privacy/motion",
+      "supportUrl": "/support",
+      "updatedAt": "2026-08-19"
+    }
+  ]
+}

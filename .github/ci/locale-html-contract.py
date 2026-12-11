@@ -5,14 +5,19 @@ Document/catalogue contracts only; no network or browser execution.
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlparse
-import base64,hashlib,json
+import base64,hashlib,json,re
 
 root=Path(__file__).resolve().parents[2]
 source=(root/'index.html').read_text()
 catalogue=json.JSONDecoder().raw_decode(source.split('const L10N = ',1)[1])[0]
 locales=['tr','en','es-419','pt-BR','de','fr','ja','ar','it','ko','id','pl','hi','zh-Hans']
 assert list(catalogue)==locales
-slugs=['braavolabs','burunfarki','lifeos','gravita','lissom','jablab','ostinato','choreia']
+registry=json.loads((root/'.github/ci/portfolio-registry.json').read_text())
+assert [p['slug'] for p in registry['products']]==['braavolabs','lifeos','gravita','lissom','jablab','ostinato','choreia']
+lifecycle={p['slug']:p['lifecycle'] for p in registry['products']}
+registry_name={p['slug']:p['name'] for p in registry['products']}
+assert lifecycle['ostinato']=='live' and 'burunfarki' not in lifecycle
+slugs=['braavolabs','lifeos','gravita','lissom','jablab','ostinato','choreia']
 class Parser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True);self.ids=[];self.details=[];self.current=None;self.meta=[]
@@ -29,6 +34,7 @@ class Parser(HTMLParser):
             assert self.current is None, 'language fallback directories must not be nested'
             self.current={'attributes':a,'links':[],'text':[]};self.details.append(self.current)
         if self.current and tag=='a':self.current['links'].append(a['href'])
+        if self.current and tag=='li':self.current['items']=self.current.get('items',0)+1
     def handle_endtag(self,tag):
         if tag=='details':self.current=None
         if tag=='noscript':self.in_noscript=False
@@ -54,20 +60,25 @@ for code,d in zip(locales,p.details):
     assert c['dir']==d['attributes']['dir']
     assert all(base+'/projects/'+slug in d['links'] for slug in slugs)
     product_links=[url for url in d['links'] if '/projects/' in urlparse(url).path]
-    assert len(product_links)==8 and set(product_links)=={base+'/projects/'+slug for slug in slugs}
+    assert len(product_links)==7 and set(product_links)=={base+'/projects/'+slug for slug in slugs}
     product_link_cells+=len(product_links)
     assert base+'/privacy' in d['links'] and 'mailto:support@yulalab.com' in d['links']
     text=''.join(d['text'])
-    assert c['ui']['noJS'] in text and c['ui']['noJSIntro'] in text and '2026-08-21' in text
-    assert set(c['ui'])==set(catalogue['tr']['ui']) and len(c['ui'])==42
+    assert d.get('items')==7
+    for slug in slugs:
+        assert re.search(re.escape(registry_name[slug])+r'\s*'+re.escape(c['ui']['productInfo'])+' · '+re.escape(c['ui'][lifecycle[slug]]),text), (code,slug)
+    assert c['ui']['noJS'] in text and c['ui']['noJSIntro'] in text and registry['asOf'] in text
+    assert set(c['ui'])==set(catalogue['tr']['ui']) and len(c['ui'])==41
     assert set(c['products'])==set(slugs)
     assert all(isinstance(value,str) and value.strip() for value in c['ui'].values())
     assert all(len(value)==2 and all(isinstance(text,str) and text.strip() for text in value) for value in c['products'].values())
-    assert '18+' in c['ui']['burunLegal'] and 'Burun Farkı' in c['ui']['burunLegal']
+    assert 'burunLegal' not in c['ui'] and 'heldTagline' not in c['ui'] and 'burunfarki' not in c['products']
+    assert 'Burun' not in text and not any('burunfarki' in url for url in d['links'])
+    assert 'YULA Lab' not in json.dumps(c,ensure_ascii=False) and 'Yula Lab' in c['ui']['title']
     for url in d['links']:
         assert urlparse(url).scheme in ['https','mailto']
-assert product_link_cells==112
-assert sum(len(copy['ui']) for copy in catalogue.values())==588
+assert product_link_cells==98
+assert sum(len(copy['ui']) for copy in catalogue.values())==574
 alternates=[m['content'] for m in p.meta if m.get('property')=='og:locale:alternate']
 assert len(alternates)==13 and len(set(alternates))==13
 assert set(alternates)=={catalogue[code]['og'] for code in locales if code!='tr'}
@@ -87,4 +98,4 @@ for name,policy in [('HTML',html_csp[0]),('Netlify',netlify_csp[0])]:
     script_src=[tokens[1:] for tokens in directives if tokens[0]=='script-src']
     assert script_src==[["'sha256-"+digest+"'" for digest in digests]], name+': script-src must be the exact two-script hash set'
     assert not any(token in ["'unsafe-inline'","'unsafe-eval'"] for token in script_src[0])
-print(json.dumps({'result':'PASS','locales':14,'noscript_product_link_cells':product_link_cells,'ui_key_cells':588,'product_presentation_pairs':112,'product_presentation_texts':224,'og_alternates':13,'inline_script_count':2,'inline_script_sha256_base64':digests,'csp_exact_surfaces':['HTML','Netlify'],'limit':'Parsed HTML/catalogue only; no browser, layout, assistive technology, physical device, provider, deploy or translation expert acceptance.'},ensure_ascii=False))
+print(json.dumps({'result':'PASS','locales':14,'noscript_product_link_cells':product_link_cells,'ui_key_cells':574,'product_presentation_pairs':98,'product_presentation_texts':196,'og_alternates':13,'inline_script_count':2,'inline_script_sha256_base64':digests,'csp_exact_surfaces':['HTML','Netlify'],'limit':'Parsed HTML/catalogue only; no browser, layout, assistive technology, physical device, provider, deploy or translation expert acceptance.'},ensure_ascii=False))
