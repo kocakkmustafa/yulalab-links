@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-2Zl1/T5I/MTn6dzO3P3Fkqqo66H+oTEedrVNcBgLSUw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-iZhdX8vFIF7i5rbafQ/x2u2/O6tweBaGRV08cDisorI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -349,16 +349,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #0A0A0A;outline-offset:3p
 .sb-platbtn-n{font-family:'Anton','Bebas Neue',Impact,Haettenschweiler,'Arial Narrow Bold','Roboto Condensed',sans-serif;font-size:16px;text-transform:uppercase;line-height:1}
 .sb-platbtn-s{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9px;letter-spacing:.1em;margin-top:3px;color:var(--ink-2)}
 .sb-platbtn.soon .sb-platbtn-s{color:var(--ink-3);font-weight:600}
-
-.sb-legal{
-  margin-top:16px;padding:12px 14px;
-  border:1.5px solid var(--ink);background:transparent;
-  font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:10px;line-height:1.5;letter-spacing:.05em;
-  color:var(--ink);
-}
-.sb-legal a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.sb-legal .sb-legal-2{opacity:.55;display:block;margin-top:4px}
 
 /* Soon tag for brand product cards (LifeOS) */
 .sb-prod-soon{
@@ -1961,7 +1951,7 @@ let TOTAL_PRODUCTS = Object.keys(STAMP_BRAND_META).length;
 
 // ─── HELPERS ──────────────────────────────────────────────────────────
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
-function isolatedTextHTML(value){ return esc(value).replace(/Burun Farkı|18\+|\d{4}-\d{2}-\d{2}/g,function(token){ return '<bdi dir="ltr">' + token + '</bdi>'; }); }
+function isolatedTextHTML(value){ return esc(value).replace(/18\+|\d{4}-\d{2}-\d{2}/g,function(token){ return '<bdi dir="ltr">' + token + '</bdi>'; }); }
 function handleFor(brand, platformKey){
   return brand.handles[platformKey] || '';
 }
