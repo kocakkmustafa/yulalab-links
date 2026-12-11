@@ -16,7 +16,7 @@ for line in (root / "_redirects").read_text().splitlines():
     source, destination, status = line.split()
     assert status == "302"
     redirects.append({"source": source, "destination": destination, "permanent": False})
-assert len(redirects) == 19
+assert len(redirects) == 16  # WEB-036: 19 minus the three Burun Farki short links
 
 rules = {}
 current = None

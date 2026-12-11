@@ -37,6 +37,8 @@ jobs:
           else
             git show --format= --check HEAD
           fi
+      - name: Generated content matches portfolio-registry.json (WEB-036)
+        run: python3 -I .github/ci/build-embedded.py --check
       - name: Verify publication baseline and reviewed candidate delta
         run: python3 .github/ci/verify-published-source.py
       - name: Validate existing static Links contract
