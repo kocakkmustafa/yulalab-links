@@ -59,7 +59,7 @@ jobs:
           git rev-parse HEAD
           git rev-parse HEAD^{tree}
           cat "$RUNNER_TEMP/links-static-manifest.json"
-          sha256sum "$RUNNER_TEMP/links-static"/*
+          find "$RUNNER_TEMP/links-static" -type f -print0 | sort -z | xargs -0 sha256sum
           echo "No Actions artifact or cache upload; exact static package and source guards remain mandatory."
   placeholder-guard:
     # WEB-174 / LIFE-239: RED while the Play signing-key fingerprint or the App Store id placeholder is
