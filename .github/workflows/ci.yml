@@ -51,6 +51,8 @@ jobs:
         run: python3 -B -O .github/ci/test-netlify-ignore.py
       - name: Validate Netlify hosting and package parity
         run: python3 .github/ci/netlify-contract.py "$RUNNER_TEMP/links-static" > "$RUNNER_TEMP/links-static-manifest.json"
+      - name: Validate well-known files, headers and no-redirect contract (WEB-174)
+        run: python3 -I .github/ci/well-known-contract.py
       - name: Record static package identity in free job logs
         run: |
           set -euo pipefail
@@ -59,6 +61,21 @@ jobs:
           cat "$RUNNER_TEMP/links-static-manifest.json"
           sha256sum "$RUNNER_TEMP/links-static"/*
           echo "No Actions artifact or cache upload; exact static package and source guards remain mandatory."
+  placeholder-guard:
+    # WEB-174 / LIFE-239: RED while the Play signing-key fingerprint or the App Store id placeholder is
+    # still in the well-known files / confirm page. Expected red on the draft PR; goes green only when
+    # the founder values are written in. Separate job so the other checks stay independently green.
+    name: Placeholder guard (founder values)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: No placeholder may remain
+        run: python3 -I .github/ci/well-known-contract.py --check-placeholders
   deploy-gate:
     # WEB-057 / K-H1: main'e giden PR başlığında `[skip netlify]` ya da `release:` yoksa kırmızı.
     # Başlık düzenlenince iş yeniden koşmaz (`edited` dinlenmez); düzelttikten sonra boş commit ya da

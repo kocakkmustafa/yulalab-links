@@ -134,8 +134,15 @@ directive = "script-src " + " ".join(digests) + ";"
 page, n = re.subn(r'(<meta http-equiv="Content-Security-Policy" content="[^"]*?)script-src [^;]*;',
                   lambda m: m.group(1) + directive, page, count=1)
 assert n == 1
+# WEB-174 / LIFE-239: the app-confirm page (one inline script) is hash-allowed in _headers only;
+# index.html keeps its exact two-digest meta CSP.
+confirm_parser = Scripts()
+confirm_parser.feed((root / "lifeos/auth/confirm/index.html").read_text(encoding="utf-8"))
+assert len(confirm_parser.scripts) == 1, "expected exactly one inline script on the app-confirm page"
+confirm_digest = "'sha256-%s'" % base64.b64encode(hashlib.sha256(confirm_parser.scripts[0].encode()).digest()).decode()
+headers_directive = "script-src " + " ".join(digests + [confirm_digest]) + ";"
 headers = originals[headers_path]
-headers, n = re.subn(r"(  Content-Security-Policy: [^\n]*?)script-src [^;]*;", lambda m: m.group(1) + directive, headers, count=1)
+headers, n = re.subn(r"(  Content-Security-Policy: [^\n]*?)script-src [^;]*;", lambda m: m.group(1) + headers_directive, headers, count=1)
 assert n == 1
 
 # --- 4. README snapshot ---------------------------------------------------------------------

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LifeOS · Yula Lab</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 28rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+  a.btn { display: block; text-align: center; padding: .8rem; margin: .6rem 0; border-radius: .6rem; border: 1px solid #ccc; text-decoration: none; color: inherit; }
+  a.primary { background: #111; color: #fff; border-color: #111; }
+</style>
+</head>
+<body>
+<h1>LifeOS</h1>
+<p>Bu bağlantı LifeOS uygulamasında açılır. Uygulama yüklüyse aşağıdaki düğmeye dokun; yüklü değilse önce mağazadan yükle, sonra e-postadaki bağlantıya yeniden dokun.</p>
+<a id="open" class="btn primary" href="io.supabase.lifeos://login-callback">Uygulamada aç</a>
+<a class="btn" href="<<APP_STORE_URL: apps.apple.com/app/id<sayısal kimlik> — Üst/kurucu verir>>">App Store</a>
+<a class="btn" href="https://play.google.com/store/apps/details?id=com.mustafakaankocak.lifeos">Google Play</a>
+<script>(function(){var q=new URLSearchParams(location.search),h=q.get("token_hash")||"",t=q.get("type")||"";if(/^[A-Za-z0-9_-]{1,512}$/.test(h)&&(t==="signup"||t==="recovery")){document.getElementById("open").href="io.supabase.lifeos://login-callback?token_hash="+encodeURIComponent(h)+"&type="+t;}})();</script>
+</body>
+</html>

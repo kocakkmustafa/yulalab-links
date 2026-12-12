@@ -93,9 +93,13 @@ assert len(set(digests))==2
 html_csp=[m['content'] for m in p.meta if m.get('http-equiv','').lower()=='content-security-policy']
 netlify_csp=[line.split(':',1)[1].strip() for line in (root/'_headers').read_text().splitlines() if line.strip().lower().startswith('content-security-policy:')]
 assert len(html_csp)==len(netlify_csp)==1
+import re as _re
+confirm_script=_re.search(r'<script>(.*?)</script>',(root/'lifeos/auth/confirm/index.html').read_text(encoding='utf-8'),_re.S).group(1)
+confirm_digest=base64.b64encode(hashlib.sha256(confirm_script.encode()).digest()).decode()
 for name,policy in [('HTML',html_csp[0]),('Netlify',netlify_csp[0])]:
+    expected_digests=digests+([confirm_digest] if name=='Netlify' else [])
     directives=[part.strip().split() for part in policy.split(';') if part.strip()]
     script_src=[tokens[1:] for tokens in directives if tokens[0]=='script-src']
-    assert script_src==[["'sha256-"+digest+"'" for digest in digests]], name+': script-src must be the exact two-script hash set'
+    assert script_src==[["'sha256-"+digest+"'" for digest in expected_digests]], name+': script-src must be the exact hash set (two hub scripts; Netlify also the app-confirm page script, WEB-174)'
     assert not any(token in ["'unsafe-inline'","'unsafe-eval'"] for token in script_src[0])
 print(json.dumps({'result':'PASS','locales':14,'noscript_product_link_cells':product_link_cells,'ui_key_cells':574,'product_presentation_pairs':98,'product_presentation_texts':196,'og_alternates':13,'inline_script_count':2,'inline_script_sha256_base64':digests,'csp_exact_surfaces':['HTML','Netlify'],'limit':'Parsed HTML/catalogue only; no browser, layout, assistive technology, physical device, provider, deploy or translation expert acceptance.'},ensure_ascii=False))
