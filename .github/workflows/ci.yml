@@ -43,6 +43,10 @@ jobs:
         run: python3 .github/ci/verify-published-source.py
       - name: Validate existing static Links contract
         run: python3 .github/ci/static-contract.py
+      - name: Validate provider-independent URL matrix, JS-off output and day boundary (WEB-181; layer 1, no network)
+        run: |
+          python3 .github/ci/url-matrix-contract.py
+          node --test .github/ci/static-day-boundary.test.cjs
       - name: Validate eight-language behavior and generated markup
         run: |
           node --test .github/ci/locale-contract.test.cjs
