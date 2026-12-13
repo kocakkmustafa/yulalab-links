@@ -1,17 +1,12 @@
 # links.yulalab.com
 
-## Güncel yerel aday — 20 Ekim 2026
-
-Site ile aynı 14 arayüz dili: `tr,en,es-419,pt-BR,de,fr,ja,ar,it,ko,id,pl,hi,zh-Hans`. Native dil seçimi ürün hash'ini korur; açık/koyu/sistem seçimi yalnız bu origin'de `yula.appearance.v1` olarak tutulur. JavaScript kapalı yüzeyde 14 dilin ürün, ana site, destek ve gizlilik bağlantıları bulunur. Tarihli dizin kaydı, mağazanın canlı kontrolü veya yeni yayın kabulü değildir. [Güncel yerel kanıt ve açık kapılar](../workspace/implementation-01-2026-10-19/theme-14-acceptance/REPORT.tr.md). Aşağıdaki yayın/source/CI okumaları kendi tarihli checkpoint'leridir; yeni push veya deploy yapılmadı.
-
-
-Yula Lab ürün dizini ve doğrulanmış bağlantı hub'ı. Vanilla HTML/CSS/JS kullanır; build ve çalışma zamanı bağımlılığı yoktur. Görsel STAMP düzeni dondurulmuştur.
+Yula Lab ürün dizini ve doğrulanmış bağlantı hub'ı. Vanilla HTML/CSS/JS kullanır; build ve çalışma zamanı bağımlılığı yoktur.
 
 ## Public truth sözleşmesi
 
 - Ürün adı, lifecycle, güncel web/store yüzeyleri ve gösterilen sayısal claim'ler `https://yulalab.com/portfolio-registry.json` kaynağından gelir.
 - Canlı/beta ürünler önce; araştırma ürünleri açıkça `Araştırma` olarak render edilir. Archived kayıtlar gösterilmez.
-- Ağ cevabı JSON değilse, Vercel Attack Challenge içeriyorsa, tarih/şema/URL doğrulaması geçmiyorsa veya fetch başarısızsa sayfa fail-closed son bilinen snapshot'a döner.
+- Ağ cevabı JSON değilse (JSON olmayan ya da meydan okuma sayfası dönen yanıt), tarih/şema/URL doğrulaması geçmiyorsa veya fetch başarısızsa sayfa fail-closed son bilinen snapshot'a döner.
 - Teknik registry uyarısı sabit bir alt şerit olarak gösterilmez; ağ/veri hatalarında güvenli fallback davranışı korunur. Tarihi dolmuş web/store yüzeyi `current/live` kabul edilmez ve dış CTA olarak render edilmez.
 - Registry metni HTML olarak işlenmez; text escape edilir. Yüzey URL'leri ürün + yüzey türü bazlı HTTPS host allowlist'inden geçer. Registry sosyal hesap üretemez.
 - Doğrulanmış sosyal allowlist yalnız Yula Lab X ve Instagram hesaplarını içerir. Diğer kutular güvenli `SOON` durumundadır.
@@ -35,7 +30,7 @@ source registry SHA-256: f74697bfb86ccaea72d61c98ed98993e593a5d8e101a14fc2951187
 | `/ostinato` | `#ostinato` | Canlı |
 | `/choreia` | `#choreia` | Araştırma |
 
-Kısa alias'lar `_redirects` içinde hash rotalarına yönlenir. Router browser back/forward, keyboard navigation ve ürün bazlı `document.title` davranışını korur.
+16 kısa yol `_redirects` içinde (302) hash rotalarına yönlenir. Router browser back/forward, keyboard navigation ve ürün bazlı `document.title` davranışını korur.
 
 ## Güvenlik ve dayanıklılık
 
@@ -59,26 +54,33 @@ Kaynak `.github/ci/portfolio-registry.json`, yulalab-web `public/portfolio-regis
 
 ## Lokal doğrulama
 
-Basit kök sunucu:
+`.github/workflows/ci.yml` içindeki adımlar sırasıyla (depo kökünden):
 
 ```bash
-python3 -m http.server 4173 --bind 127.0.0.1
+git diff --check <taban-sha> HEAD
+python3 -I .github/ci/build-embedded.py --check
+python3 .github/ci/verify-published-source.py
+python3 .github/ci/static-contract.py
+python3 .github/ci/url-matrix-contract.py
+node --test .github/ci/static-day-boundary.test.cjs
+node --test .github/ci/locale-contract.test.cjs
+python3 .github/ci/locale-html-contract.py
+python3 -B -O .github/ci/test-netlify-ignore.py
+python3 .github/ci/netlify-contract.py <hedef-dizin>
 ```
 
-HTML doğrulaması repo/site dependency ağacını değiştirmeden, task-owned geçici ortamda pinned `html-validate` ile yapılır. Üretim paketi veya lockfile eklenmez.
+CI'da ayrıca `deploy-gate` işi (`deploy-title-gate.py`) `main`e giden PR başlığında `[skip netlify]` ya da `release:` arar.
 
-Beklenen kontroller: canonical registry parity, fallback/challenge/malformed payload negatifleri, tüm canonical/alias rotalar, dış CTA + UTM/event sınıflandırması, keyboard, 320 px, reduced-motion, no-JS, offline, CSP console/network ve `git diff --check`.
+Yerel önizleme için basit kök sunucu (port 3300–3399 arası örnek):
 
-## Deploy sınırı
+```bash
+python3 -m http.server 3300 --bind 127.0.0.1
+```
 
-Uzak varsayılan kaynak dalı `main`; mevcut yerel aday `consolidation/links-8300b938@da0b243ac1ba76e0ef1273b7f77324d5cc38e109` üzerindedir. Public `links.yulalab.com` Netlify üzerinden sunulur. GitHub PR4 (`3362e2f`) draft ve unmerged durumundadır; GitHub static CI ve otomatik Vercel preview kaydı Netlify production yayını değildir. 12 Ekim 2026 18:26 UTC public GET okumasında root HTML **69.225 bayt**, SHA-256 `356c9dcc3caf9362c416cc41b6bfbaafc33e5bc326cd9f2fb94daa2e9ba2cee2`; Git `43524f61e28d9bbd73be372ca8bc30feedddb8ad:index.html` ile **tam bayt eş**. Yerel `da0b243a` adayıyla eş değil ve bu aday yayımlanmadı. Bu okumada önceki 184 bayt HUD farkı gözlenmedi; sağlayıcı ayarının neden değiştiği doğrulanmadı. `/lifeos` hedefi `/#lifeos`, YULALAB `/links` alias'ı hub root'una yönlenir. Gerçek tarayıcı yerleşimi ve provider deploy kimliği bu GET kabulüne dahil değildir.
+## Barındırma
 
-Son Netlify integration metadata kaydı (3 Ekim) boş Git settings ve sıfır build hook, 4 Ekim UI kaydı “Not linked” gösterir; bunlar güncel ayar garantisi değildir. Vercel production dalı, hesap/rol ve merge etkisi önceki 403/2FA erişim sınırı nedeniyle UNKNOWN/HOLD kalır. Kaynak push/merge, provider ayarı veya deploy ayrı somut yayın onayı gerektirir; bu kayıt hiçbiri için yetki yaratmaz.
-
-### Yayın hazırlığı — 2026-09-06
-
-TR/EN düğmesi `?lang=tr` / `?lang=en` ile aynı ürün hash hedefini korur. Ortak destek `support@yulalab.com`; holding, ürün ve JavaScript kapalı yüzeylerinde erişilebilir. Mağaza bağlantıları güncel doğrulamaya göre açılır; süresi dolmuş kayıtlar, listelenmeyen platformlar ve gerçek “yakında” kayıtları ayrı etiketlenir. Registry yenilemesi odak ve kaydırma konumunu korur.
-
-`netlify.toml`, `_redirects` ve `_headers` statik Netlify sözleşmesidir. 16 kısa yol `_redirects` içindedir (302); Burun Farkı kısayolları (`/burunfarki`, `/burunfark`, `/bf`) WEB-036 ile kaldırıldı ve bu adlar için ilk yanıt yönlendirmesiz 404'tür. Yayın paketine yalnız `index.html`, `robots.txt`, `sitemap.xml`, `_redirects` ve `_headers` alınır; build komutu/Next eklentisi/function gerekmez. Mevcut domain'in HTTP/header/redirect kabulü yeni kaynak adayının yayını değildir; yeni aday production'a alınmadı.
-
-Son yerel doğrulama: 21 JSDOM normal kullanım kontrolü ve mevcut statik HTML/rota sözleşmesi geçti. Bunlar gerçek tarayıcı yerleşimi, canlı yönlendirme veya final güvenlik kabulü değildir. Gerçek tarayıcı isteği yerel HTTP sunucusuna ulaşamadığı için mobil ve provider kabulü açık kaldı.
+- Site Netlify üzerinden sunulur. `netlify.toml` yalnız `publish = "."` ve yayın tetiği `ignore` içerir; build komutu, eklenti ya da function yoktur.
+- WEB-057: üretim derlemesi yalnız `release:` ile başlayan commit satırında ya da `release-*` etiketinde koşar (`.github/netlify/ignore-build.sh`). Birleştirme başlığında `[skip netlify]` bulunur.
+- Yayın paketi, `netlify-contract.py`nin sahnelediği beş dosyadır: `index.html`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`.
+- Kaldırılan `/burunfarki`, `/burunfark` ve `/bf` için ilk yanıt yönlendirmesiz 404'tür (statik sözleşme; canlı durum kodu bu depodan doğrulanmaz).
+- Bu belge yayın kanıtı değildir.
