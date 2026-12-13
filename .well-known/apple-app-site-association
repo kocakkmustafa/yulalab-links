@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["T5HZGYBWK8.com.mustafakaankocak.lifeos"],
+        "components": [
+          {
+            "/": "/lifeos/auth/*",
+            "comment": "LifeOS e-posta onayi ve parola sifirlama (LIFE-239)"
+          }
+        ]
+      }
+    ]
+  }
+}
