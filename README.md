@@ -37,7 +37,7 @@ source registry SHA-256: f74697bfb86ccaea72d61c98ed98993e593a5d8e101a14fc2951187
 - CSP header ve eşdeğer meta policy; inline JavaScript SHA-256 ile sabittir.
 - `frame-src`, `object-src`, `base-uri`, `form-action` ve `frame-ancestors` fail-closed; yalnız canonical registry/event origin'i için `connect-src` açıktır.
 - Attribution varsayılan kapalıdır. Açıldığında UTM session sözleşmesi, `product_view`, `product_primary_cta` ve `store_outbound` event sınıflandırması korunur; ürün host allowlist'i güncel registry yüzeylerinden türetilir.
-- JavaScript kapalıyken güvenli YULA ürün sayfaları, snapshot tarihi ve hash görünür. Offline/fetch-failure durumunda aynı deterministic renderer fallback snapshot'ını kullanır.
+- JavaScript kapalıyken güvenli Yula Lab ürün sayfaları, snapshot tarihi ve hash görünür. Offline/fetch-failure durumunda aynı deterministic renderer fallback snapshot'ını kullanır.
 - `prefers-reduced-motion`, 320 px tek-sütun davranışı, görünür focus ve ana içerik landmark'ı desteklenir.
 
 ## Gömülü kayıt üretimi
