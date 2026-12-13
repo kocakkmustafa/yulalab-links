@@ -144,7 +144,7 @@ for(const locale of locales){
     assert.equal(ostinato.lifecycle,'live');assert.equal(ostinato.storeStates.ios,'live');assert.equal(ostinato.stores.ios,'https://apps.apple.com/app/id6794717868');
     assert.ok(ostinato.type.startsWith(b.hub.L10N[locale].products.ostinato[1]+' · '+b.hub.L10N[locale].ui.live));
     assert.equal(ostinato.tagline,b.hub.L10N[locale].ui.ostinatoTagline);
-    assert.ok(!/Burun|burunfark/i.test(b.app.innerHTML));assert.ok(!b.app.innerHTML.includes('YULA Lab'));
+    assert.ok(!/Burun|burunfark/i.test(b.app.innerHTML));assert.ok(!b.app.innerHTML.includes('YULA Lab'));assert.ok(!b.app.innerHTML.includes('YULA LAB'));
     assert.equal(JSON.stringify(b.hub.models.slice(0,3).map(m=>m.slug)),JSON.stringify(['braavolabs','lifeos','ostinato']));
   });
 
