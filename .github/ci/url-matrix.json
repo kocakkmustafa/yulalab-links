@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 1,
+ "note": "URL matrisi: adres x beklenen ilk yanit x Location x Worker cagrisi 0. Katman 1 dosyalardan (url-matrix-contract.py), katman 2 BASE_URL ile gercek tabana karsi.",
+ "rows": [
+  {
+   "path": "/yulalab",
+   "status": 302,
+   "location": "/#holding",
+   "workerCalls": 0
+  },
+  {
+   "path": "/holding",
+   "status": 302,
+   "location": "/#holding",
+   "workerCalls": 0
+  },
+  {
+   "path": "/braavolabs",
+   "status": 302,
+   "location": "/#braavolabs",
+   "workerCalls": 0
+  },
+  {
+   "path": "/bl",
+   "status": 302,
+   "location": "/#braavolabs",
+   "workerCalls": 0
+  },
+  {
+   "path": "/lifeos",
+   "status": 302,
+   "location": "/#lifeos",
+   "workerCalls": 0
+  },
+  {
+   "path": "/lo",
+   "status": 302,
+   "location": "/#lifeos",
+   "workerCalls": 0
+  },
+  {
+   "path": "/lissom",
+   "status": 302,
+   "location": "/#lissom",
+   "workerCalls": 0
+  },
+  {
+   "path": "/li",
+   "status": 302,
+   "location": "/#lissom",
+   "workerCalls": 0
+  },
+  {
+   "path": "/jablab",
+   "status": 302,
+   "location": "/#jablab",
+   "workerCalls": 0
+  },
+  {
+   "path": "/jb",
+   "status": 302,
+   "location": "/#jablab",
+   "workerCalls": 0
+  },
+  {
+   "path": "/gravita",
+   "status": 302,
+   "location": "/#gravita",
+   "workerCalls": 0
+  },
+  {
+   "path": "/gr",
+   "status": 302,
+   "location": "/#gravita",
+   "workerCalls": 0
+  },
+  {
+   "path": "/ostinato",
+   "status": 302,
+   "location": "/#ostinato",
+   "workerCalls": 0
+  },
+  {
+   "path": "/os",
+   "status": 302,
+   "location": "/#ostinato",
+   "workerCalls": 0
+  },
+  {
+   "path": "/choreia",
+   "status": 302,
+   "location": "/#choreia",
+   "workerCalls": 0
+  },
+  {
+   "path": "/ch",
+   "status": 302,
+   "location": "/#choreia",
+   "workerCalls": 0
+  },
+  {
+   "path": "/burunfarki",
+   "status": 404,
+   "location": null,
+   "workerCalls": 0,
+   "note": "WEB-036: kaldirilan kisayol, yonlendirme yok"
+  },
+  {
+   "path": "/burunfark",
+   "status": 404,
+   "location": null,
+   "workerCalls": 0,
+   "note": "WEB-036: kaldirilan kisayol, yonlendirme yok"
+  },
+  {
+   "path": "/bf",
+   "status": 404,
+   "location": null,
+   "workerCalls": 0,
+   "note": "WEB-036: kaldirilan kisayol, yonlendirme yok"
+  },
+  {
+   "path": "/lifeos?lang=en",
+   "status": 302,
+   "location": "/#lifeos",
+   "locationQueryKeeps": "lang=en",
+   "workerCalls": 0,
+   "note": "dil aktarimi: sorgu saglayici tarafindan korunur (yalniz katman 2)",
+   "layer": 2
+  },
+  {
+   "path": "/",
+   "status": 200,
+   "location": null,
+   "workerCalls": 0
+  },
+  {
+   "path": "/robots.txt",
+   "status": 200,
+   "location": null,
+   "workerCalls": 0
+  },
+  {
+   "path": "/sitemap.xml",
+   "status": 200,
+   "location": null,
+   "workerCalls": 0
+  },
+  {
+   "path": "/yok-boyle-bir-yol",
+   "status": 404,
+   "location": null,
+   "workerCalls": 0
+  }
+ ]
+}
