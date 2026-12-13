@@ -61,6 +61,8 @@ git diff --check <taban-sha> HEAD
 python3 -I .github/ci/build-embedded.py --check
 python3 .github/ci/verify-published-source.py
 python3 .github/ci/static-contract.py
+python3 .github/ci/url-matrix-contract.py
+node --test .github/ci/static-day-boundary.test.cjs
 node --test .github/ci/locale-contract.test.cjs
 python3 .github/ci/locale-html-contract.py
 python3 -B -O .github/ci/test-netlify-ignore.py
