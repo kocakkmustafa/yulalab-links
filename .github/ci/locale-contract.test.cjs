@@ -21,10 +21,11 @@ const keys = ['holding','bl','lo','gravita','lissom','jablab','ostinato','chorei
 
 function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=false, blockedStorageRead=false,
   blockedStorageWrite=false, network='pending', enabled=false, search, hash='#lifeos', browserLanguages,
-  browserLanguage='tr', osDark=false, blockedHistory=false, clock=TODAY+'T09:00:00Z'} = {}){
-  const listeners = {}, windowListeners = {}, mediaListeners = [], requests = [], beacons = [], writes = [], historyEntries = [], historyWrites = [], scrolls = [];
+  browserLanguage='tr', osDark=false, blockedHistory=false, clock=TODAY+'T09:00:00Z',
+  cookie='', nav={}, docProps={}, win={}, blockedSession=false} = {}){
+  const listeners = {}, windowListeners = {}, mediaListeners = [], requests = [], beacons = [], sessionReads = [], writes = [], historyEntries = [], historyWrites = [], scrolls = [];
   let location = new URL('https://links.yulalab.com/' + (search === undefined ? '?lang='+locale : search) + hash);
-  let dark = osDark;
+  let dark = osDark, randoms = 16;
   const metas = new Map(), alternatives = Array.from({length:13},()=>({content:''}));
   const pages = new Map();
   let doc;
@@ -80,18 +81,20 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
     },
     addEventListener(name,fn){(listeners[name]||=[]).push(fn);}
   };
+  Object.assign(doc,{cookie,visibilityState:'visible'},docProps);
   const saved = new Map(stored?[['yula.links.locale',stored]]:[]), session = new Map();
   if(storedAppearance!==null)saved.set('yula.appearance.v1',storedAppearance);
   const storage={getItem(k){if(blockedStorage||blockedStorageRead)throw Error('storage unavailable');return saved.get(k)||null;},setItem(k,v){if(blockedStorage||blockedStorageWrite)throw Error('storage unavailable');saved.set(k,v);writes.push([k,v]);}};
   const history={pushState(state,title,url){if(blockedHistory)throw Error('history unavailable');historyEntries.push(location.href);historyWrites.push(['push',String(url)]);location=new URL(url,location);},replaceState(state,title,url){if(blockedHistory)throw Error('history unavailable');historyWrites.push(['replace',String(url)]);location=new URL(url,location);}};
   const media={get matches(){return dark;},addEventListener(name,fn){if(name==='change')mediaListeners.push(fn);}};
   const window={get location(){return location;},scrollX:0,scrollY:0,scrollTo(value){scrolls.push(value);},matchMedia(query){return query==='(prefers-color-scheme: dark)'?media:{matches:false};},addEventListener(name,fn){(windowListeners[name]||=[]).push(fn);}};
+  Object.assign(window,win);
   class FixedDate extends Date {constructor(...args){super(...(args.length?args:[clock]));}static now(){return Date.parse(clock);}}
   let resolveFetch, rejectFetch;
   const fetchResult = new Promise((resolve,reject)=>{resolveFetch=resolve;rejectFetch=reject;});
-  const context={window,document:doc,history,localStorage:storage,sessionStorage:{getItem:k=>session.get(k)||null,setItem:(k,v)=>session.set(k,v)},URL,URLSearchParams,Intl,Date:FixedDate,Set,Map,TextEncoder,Uint8Array,Blob,
-    crypto:{getRandomValues(b){b.fill(17);return b;}},
-    matchMedia:window.matchMedia,navigator:{languages:browserLanguages,language:browserLanguage,sendBeacon(url,body){beacons.push({url,body});return true;}},
+  const context={window,document:doc,history,localStorage:storage,get sessionStorage(){if(blockedSession)throw Error('storage unavailable');return {getItem:k=>{sessionReads.push(k);return session.get(k)||null;},setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)};},URL,URLSearchParams,Intl,Date:FixedDate,Set,Map,TextEncoder,Uint8Array,Blob,
+    crypto:{getRandomValues(b){b.fill(++randoms);return b;}},
+    matchMedia:window.matchMedia,navigator:{languages:browserLanguages,language:browserLanguage,sendBeacon(url,body){beacons.push({url,body});return true;},cookieEnabled:true,...nav},
     AbortSignal:{timeout(){return {testOnly:true};}},
     fetch(url,options){requests.push({url,options});return fetchResult;},console};
   let code=inline;
@@ -101,12 +104,15 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
   const hub=context.hub;
   function response(data,type='application/json',ok=true){resolveFetch({ok,status:ok?200:503,headers:{get(){return type;}},text(){return Promise.resolve(typeof data==='string'?data:JSON.stringify(data));}});}
   if(network==='reject')rejectFetch(Error('synthetic offline'));
-  return {hub,doc,app,pages,metas,alternatives,requests,beacons,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
+  return {hub,doc,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
     dispatchChange(target){for(const fn of listeners.change||[])fn({target});},
+    dispatchDocument(name){for(const fn of listeners[name]||[])fn({});},
+    sent(){return Promise.all(beacons.map(async item=>JSON.parse(await item.body.text())));},
     dispatchWindow(name,event={}){for(const fn of windowListeners[name]||[])fn(event);},
     setOSDark(value){dark=value;for(const fn of mediaListeners)fn({matches:value});},
     get location(){return location;},setLocation(url){location=new URL(url,location);},reject:rejectFetch};
 }
+const YES='yula_count_visits=yes';
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
 for(const locale of locales){
@@ -128,7 +134,7 @@ for(const locale of locales){
     assert.equal(b.metas.get('meta[name="description"]').content,c.ui.description);
     assert.equal(b.metas.get('meta[property="og:locale"]').content,c.og);
     assert.equal(new Set(b.alternatives.map(m=>m.content)).size,13);assert.ok(!b.alternatives.some(m=>m.content===c.og));
-    assert.equal(h.siteUrl('/privacy'),'https://yulalab.com'+(locale==='tr'?'':'/'+locale)+'/privacy');
+    assert.equal(h.siteUrl('/privacy'),'https://yulalab.com/'+locale+'/privacy');
     assert.ok(b.app.innerHTML.includes('dir="ltr"'));assert.equal(b.beacons.length,0);assert.equal(b.session.size,0);
   });
 
@@ -163,7 +169,7 @@ for(const locale of locales){
   });
 
   test(locale+': attribution branch uses the current locale only under a synthetic enabled flag',async()=>{
-    const b=boot({locale,enabled:true});assert.equal(b.beacons.length,1);
+    const b=boot({locale,enabled:true,cookie:YES});assert.equal(b.beacons.length,1);
     assert.equal(JSON.parse(await b.beacons[0].body.text()).locale,locale);
     assert.equal(JSON.parse(await b.beacons[0].body.text()).product,'lifeos');
     assert.ok(/var ENABLED = false;/.test(inline));
@@ -396,12 +402,178 @@ for(const unsafeURL of ['javascript:alert(1)','https://apps.apple.com.attacker.i
 }
 
 test('synthetic attribution follows a later language change rather than the initial locale',async()=>{
-  const b=boot({enabled:true});b.hub.changeLocale('ar');
+  const b=boot({enabled:true,cookie:YES});b.hub.changeLocale('ar');
   b.setLocation('#holding');b.windowListeners.hashchange.forEach(fn=>fn());
   b.setLocation('#lifeos');b.windowListeners.hashchange.forEach(fn=>fn());
   assert.equal(b.beacons.length,2);
   assert.equal(JSON.parse(await b.beacons[0].body.text()).locale,'tr');
   assert.equal(JSON.parse(await b.beacons[1].body.text()).locale,'ar');
+});
+
+// ─── The visit count needs a yes (YL-034b). The rules are those of the site; the fixture names the source commit. ───
+const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'site-visit-rules.json'),'utf8'));
+const productLink={target:{closest:selector=>selector==='a[href^="https://"]'?{href:'https://apps.apple.com/app/id6771527233'}:null}};
+const asks=b=>b.doc.documentElement.dataset.visitQuestion==='open';
+const clickProduct=b=>b.listeners.click.forEach(fn=>fn({...productLink,preventDefault(){}}));
+
+test('the copies of the cookie name, campaign tags and texts are those of the site at the named commit',()=>{
+  assert.match(rules.commit,/^[0-9a-f]{40}$/);
+  const constant=name=>vm.runInNewContext('JSON.stringify('+inline.match(new RegExp('const '+name+' = ([\\s\\S]*?);\\n(?=const|function)'))[1]+')');
+  assert.deepEqual(JSON.parse(constant('VISIT_TAGS')),rules.tags);
+  assert.deepEqual(JSON.parse(constant('VISIT_TEXTS')),rules.texts);
+  assert.equal(JSON.parse(constant('VISIT_COOKIE')),rules.cookie);
+  assert.deepEqual(Object.keys(rules.texts),locales);
+  assert.equal(rules.otherTag,'other');
+  assert.equal(YES,rules.cookie+'=yes');
+});
+
+test('switched off: no question, no link, no listener, nothing touched, also over a stored yes',()=>{
+  const off=boot({cookie:YES}), on=boot({enabled:true,cookie:YES});
+  assert.ok(!/sb-ask|opt-out|visit-choice/.test(off.app.innerHTML));assert.ok(!asks(off));
+  assert.equal(off.beacons.length,0);assert.equal(off.session.size,0);assert.equal(off.sessionReads.length,0);
+  assert.ok(!off.listeners.visibilitychange&&on.listeners.visibilitychange);
+  assert.ok(off.listeners.click.length<on.listeners.click.length);
+});
+
+for(const locale of locales){
+  test(locale+': the question stands on every page in the words of the site and leads to the choice in this language',()=>{
+    const b=boot({locale,enabled:true}), copy=rules.texts[locale];
+    const address='https://yulalab.com'+rules.choicePath+'?lang='+locale;
+    assert.ok(asks(b));
+    for(const page of b.pages.values()){
+      const box=page.html.match(/<div class="sb-ask">[\s\S]*?<\/div>/)[0];
+      for(const text of Object.values(copy))assert.ok(box.includes(text),text);
+      assert.equal(page.html.split('href="'+address+'"').length-1,2,'question and footer');
+      assert.ok(page.html.lastIndexOf(address)>page.html.indexOf('class="sb-foot"'),'the footer keeps the way to change it');
+    }
+    assert.equal(b.beacons.length,0);assert.equal(b.session.size,0);assert.equal(b.sessionReads.length,0);
+  });
+  test(locale+': every link of the page keeps the language',()=>{
+    const b=boot({locale});
+    const own=[...b.app.innerHTML.matchAll(/href="(https:\/\/yulalab\.com[^"]*)"/g)].map(match=>match[1]);
+    assert.ok(own.length>=9&&own.some(url=>url.includes("/projects/")),"8 footers, the home page and product pages");
+    for(const url of own)assert.ok(url==='https://yulalab.com/'+locale||url.startsWith('https://yulalab.com/'+locale+'/'),url);
+  });
+  test(locale+': the address that yulalab.com/links leads to opens this language',()=>{
+    const b=boot({search:'?lang='+locale,hash:'',stored:'de',browserLanguages:['fr']});
+    assert.equal(b.hub.locale,locale);assert.ok(b.pages.get('pg-holding').active);assert.equal(b.doc.documentElement.lang,locale);
+  });
+}
+
+test('an unknown language opens the default page without an error',()=>{
+  for(const value of ['xx','','%00','constructor','__proto__','<b>']){
+    const b=boot({search:'?lang='+encodeURIComponent(value),hash:'',stored:'de'});
+    assert.equal(b.hub.locale,'tr',value);assert.equal(b.pages.size,8);assert.ok(b.pages.get('pg-holding').active);
+  }
+});
+
+for(const [name,options] of [
+  ['no answer',{}],['a no',{cookie:'yula_count_visits=no'}],['a yes beside a no',{cookie:YES+'; yula_count_visits=no'}],
+  ['another value',{cookie:'yula_count_visits=yes1'}],['another cookie',{cookie:'xyula_count_visits=yes; yula_count_speed=yes'}],
+  ['Global Privacy Control over a yes',{cookie:YES,nav:{globalPrivacyControl:true}}],['Do Not Track over a yes',{cookie:YES,nav:{doNotTrack:'1'}}],
+  ['the old form of Do Not Track over a yes',{cookie:YES,win:{doNotTrack:'1'}}],
+]){
+  test('refused by '+name+': nothing is read, kept or sent, and what the tab still holds goes',()=>{
+    const b=boot({enabled:true,search:'?lang=tr&utm_source=google',...options});
+    b.session.set('yula.session','a'.repeat(32));b.session.set('yula.utm','{"source":"google"}');
+    clickProduct(b);
+    b.setLocation('#ostinato');b.dispatchWindow('hashchange');
+    assert.equal(b.beacons.length,0);assert.equal(b.session.size,0);assert.equal(b.sessionReads.length,0);
+    assert.equal(b.requests.length,1,'only the product directory');
+  });
+}
+
+test('who has answered, sends a signal or keeps no cookies is not asked',()=>{
+  assert.ok(asks(boot({enabled:true})));assert.ok(asks(boot({enabled:true,cookie:'yula_count_visits=maybe'})));
+  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{win:{doNotTrack:'1'}},{nav:{cookieEnabled:false}}])
+    assert.ok(!asks(boot({enabled:true,...options})),JSON.stringify(options));
+});
+
+test('a yes given in the other tab counts the open page once; a no taken there ends it and empties the tab',async()=>{
+  const b=boot({enabled:true});
+  b.doc.cookie=YES;b.dispatchDocument('visibilitychange');b.dispatchDocument('visibilitychange');
+  assert.ok(!asks(b));assert.deepEqual((await b.sent()).map(e=>[e.event,e.product]),[['product_view','lifeos']]);assert.ok(b.session.size);
+  b.doc.cookie='yula_count_visits=no';b.dispatchWindow('pageshow',{persisted:true});
+  assert.equal(b.session.size,0);assert.ok(!asks(b));clickProduct(b);assert.equal(b.beacons.length,1);
+  b.doc.cookie='';b.doc.visibilityState='hidden';b.dispatchDocument('visibilitychange');assert.ok(!asks(b));
+  b.doc.visibilityState='visible';b.dispatchDocument('visibilitychange');assert.ok(asks(b),'after 12 months the question is open again');
+});
+
+test('the events are exactly what the site accepts: address, fields, page and target',async()=>{
+  const b=boot({locale:'en',enabled:true,cookie:YES,search:'?lang=en&utm_source=google'});
+  const link={target:{closest:()=>({href:'https://apps.apple.com/app/id6771527233?ct=jane#x'})}};
+  for(const fn of b.listeners.auxclick){fn({...link,button:2});fn({...link,button:1});}
+  const [view,click,...more]=await b.sent();assert.equal(more.length,0,'a right click is no visit to the store');
+  const common={v:1,locale:'en',page:'/links/lifeos',session:view.session,source:'google',product:'lifeos'};
+  assert.deepEqual(view,{...common,event:'product_view'});
+  assert.deepEqual(click,{...common,event:'store_outbound',target:'https://apps.apple.com/app/id6771527233',targetCategory:'store'});
+  assert.ok(b.beacons.every(item=>item.url==='https://yulalab.com/api/events'));
+  assert.deepEqual([...b.session.keys()].sort(),['yula.session','yula.utm']);assert.equal(b.saved.size,0,'nothing outlives the tab');
+});
+
+for(const [name,leave] of [['coming back',b=>b.dispatchDocument('visibilitychange')],['a second window beside it',b=>b.dispatchWindow('focus')]]){
+  test('a no taken elsewhere empties the tab without a click, on the start page too: '+name,()=>{
+    const b=boot({enabled:true,cookie:YES,hash:''});clickProduct(b);assert.ok(b.session.size);
+    b.doc.cookie='yula_count_visits=no';leave(b);assert.equal(b.session.size,0);
+  });
+}
+
+test('before a yes the address of the visit is not looked at for campaign tags',()=>{
+  const code=inline.slice(inline.indexOf('function track(event'));
+  assert.ok(code.indexOf('if(!visitAllowed())')<code.indexOf('utm()'));
+  assert.equal(inline.split('utm()').length-1,2,'its definition and the one call after the consent');
+  assert.equal(inline.split("'utm_'").length-1,1);
+});
+
+test('the question is shown only while it is open, and hands its focus to the footer when it closes',()=>{
+  const css=html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.deepEqual(css.split('\n').filter(line=>/\.sb-ask\s*\{/.test(line)).map(line=>line.match(/^(.*?)\{.*?(display:\w+)/).slice(1)),
+    [['.sb-ask','display:none'],['html[data-visit-question] .sb-ask','display:block']]);
+  for(const [from,want] of [['visit-question',1],['language',0]]){
+    const b=boot({enabled:true});let moved=0;
+    b.metas.set('.page.active [data-focus="visit-choice"]',{focus(){moved++;}});
+    b.doc.activeElement={getAttribute:()=>from};b.doc.cookie=YES;b.dispatchDocument('visibilitychange');
+    assert.equal(moved,want,from);assert.ok(!asks(b));
+  }
+});
+
+test('only sendBeacon: missing, refusing or failing, no other request takes its place',()=>{
+  for(const sendBeacon of [undefined,()=>false,()=>{throw Error('blocked');}]){
+    const b=boot({enabled:true,cookie:YES,nav:{sendBeacon}});clickProduct(b);
+    assert.equal(b.requests.length,1);assert.ok(b.requests[0].url.endsWith('/portfolio-registry.json'));assert.equal(b.pages.size,8);
+  }
+});
+
+test('an unknown campaign tag becomes other before it is kept; a malformed one is dropped',async()=>{
+  const b=boot({enabled:true,cookie:YES,search:'?lang=tr&utm_source=google&utm_medium=jane.doe&utm_campaign=constructor&utm_content=a%20b'});
+  assert.equal(b.session.get('yula.utm'),'{"source":"google","medium":"other","campaign":"other"}');
+  const [event]=await b.sent();
+  assert.deepEqual([event.source,event.medium,event.campaign,event.content],['google','other','other',undefined]);
+  // A value of the tab from before this rule is checked again.
+  const later=boot({enabled:true,search:'?lang=tr'});
+  later.session.set('yula.utm','{"source":"jane.doe","medium":"qr","content":7,"extra":"x"}');
+  later.doc.cookie=YES;clickProduct(later);
+  const [click]=await later.sent();
+  assert.deepEqual([click.source,click.medium,click.content,click.extra],['other','qr',undefined,undefined]);
+});
+
+test('blocked storage: one value for the page load, another one for the next',async()=>{
+  const b=boot({enabled:true,cookie:YES,blockedSession:true});clickProduct(b);clickProduct(b);
+  const values=(await b.sent()).map(event=>event.session);
+  assert.equal(values.length,3);assert.equal(new Set(values).size,1);assert.match(values[0],/^[0-9a-f]{32}$/);
+  b.doc.cookie='yula_count_visits=no';clickProduct(b);b.doc.cookie=YES;clickProduct(b);
+  assert.notEqual((await b.sent()).at(-1).session,values[0],'a value does not outlive a no');
+});
+
+test('a page opened in advance sends, keeps and asks nothing until it is shown; a browser under test control never',async()=>{
+  const b=boot({enabled:true,cookie:YES,docProps:{prerendering:true}});clickProduct(b);
+  assert.equal(b.beacons.length,0);assert.equal(b.session.size,0);
+  b.doc.prerendering=false;b.dispatchDocument('prerenderingchange');
+  assert.deepEqual((await b.sent()).map(event=>event.event),['product_view']);
+  const asked=boot({enabled:true,docProps:{prerendering:true}});assert.ok(!asks(asked));
+  asked.doc.prerendering=false;asked.dispatchDocument('prerenderingchange');assert.ok(asks(asked));
+  const robot=boot({enabled:true,cookie:YES,nav:{webdriver:true}});clickProduct(robot);
+  assert.equal(robot.beacons.length,0);assert.equal(robot.session.size,0);
 });
 
 test('both exact script digests are pinned in HTML and Netlify headers; attribution remains off',()=>{

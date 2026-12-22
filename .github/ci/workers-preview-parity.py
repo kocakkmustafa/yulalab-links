@@ -37,6 +37,7 @@ import workers_stage  # noqa: E402
 root = workers_stage.root
 LIVE_NAME, PREVIEW_NAME = "links.yulalab.com", "yulalab-links-preview.example.workers.dev"
 CACHE = "public, max-age=0, must-revalidate"
+LOCALES = ("tr", "en", "es-419", "pt-BR", "de", "fr", "ja", "ar", "it", "ko", "id", "pl", "hi", "zh-Hans")
 TYPES = {"index.html": "text/html; charset=utf-8", "404.html": "text/html; charset=utf-8",
          "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml"}
 # Headers of the local Worker that are compared elsewhere or say nothing. Anything else (a cookie, CORS ...) is a
@@ -98,6 +99,8 @@ def expectations():
                             (source + "?lang=ar&utm_source=a%20b&u=//example.com", "lang=ar&utm_source=a%20b&u=//example.com")):
             rows[path] = (302, (query, fragment), None)
         rows[source.upper()] = (404, None, "404.html")
+    for code in LOCALES:  # each language of the page itself: 200, HTML, and the bytes with all 14 noscript lists
+        rows["/?lang=" + code] = (200, None, "index.html")
     for path, name in files.items():
         rows[path] = rows[path + "?lang=en"] = (200, None, name)
     for path in ("/burunfarki", "/burunfark", "/bf"):  # removed for good (WEB-036)

@@ -92,7 +92,7 @@ assert n == 1, "embedded-registry markers missing"
 # --- 2. noscript lists ---------------------------------------------------------------------
 for code, copy in catalogue.items():
     ui = copy["ui"]
-    base = "https://yulalab.com" + ("" if code == "tr" else "/" + code)
+    base = "https://yulalab.com/" + code
     label = {"live": ui["live"], "beta": ui["beta"], "research": ui["research"]}
     items = "\n".join(
         '<li><a href="%s/projects/%s"><bdi dir="ltr">%s</bdi></a><span>%s · %s</span></li>' % (

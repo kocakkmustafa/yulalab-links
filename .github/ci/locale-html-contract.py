@@ -49,13 +49,17 @@ assert p.html['lang']=='tr' and p.html['dir']=='ltr'
 assert '<title>'+catalogue['tr']['ui']['title']+'</title>' in source
 for name in ['description','og:description','twitter:description']:
     assert any(m.get('name',m.get('property'))==name and m.get('content')==catalogue['tr']['ui']['description'] for m in p.meta)
+# The card of a shared link: title, text and picture (YL-038).
+for name,want in [('og:title',catalogue['tr']['ui']['title']),('twitter:title',catalogue['tr']['ui']['title']),
+                  ('og:image','https://yulalab.com/brand/yulalab-banner.png'),('twitter:image','https://yulalab.com/brand/yulalab-banner.png')]:
+    assert [m.get('content') for m in p.meta if m.get('name',m.get('property'))==name]==[want], name
 assert [d['attributes']['lang'] for d in p.details]==locales
 assert p.noscript_count==1
 assert sum('open' in d['attributes'] for d in p.details)==1
 assert 'open' in p.details[0]['attributes']
 product_link_cells=0
 for code,d in zip(locales,p.details):
-    c=catalogue[code];base='https://yulalab.com'+('' if code=='tr' else '/'+code)
+    c=catalogue[code];base='https://yulalab.com/'+code
     assert d['attributes']['dir']==('rtl' if code=='ar' else 'ltr')
     assert c['dir']==d['attributes']['dir']
     assert all(base+'/projects/'+slug in d['links'] for slug in slugs)
@@ -77,6 +81,8 @@ for code,d in zip(locales,p.details):
     assert 'YULA Lab' not in json.dumps(c,ensure_ascii=False) and 'Yula Lab' in c['ui']['title']
     for url in d['links']:
         assert urlparse(url).scheme in ['https','mailto']
+        # A visitor keeps the language: no link of a block leaves it, Turkish included (YL-038).
+        assert url=='mailto:support@yulalab.com' or url==base or url.startswith(base+'/'), (code,url)
 assert product_link_cells==98
 assert sum(len(copy['ui']) for copy in catalogue.values())==574
 alternates=[m['content'] for m in p.meta if m.get('property')=='og:locale:alternate']
