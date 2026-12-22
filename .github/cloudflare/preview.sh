@@ -5,6 +5,9 @@
 # Stages the package outside the checkout, then runs the locked wrangler on the preview config.
 set -eu
 [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = "--dry-run" ]; } || { echo "usage: preview.sh [--dry-run]" >&2; exit 2; }
+# wrangler prefers this variable over the name in the config: never deploy onto another Worker.
+[ "${WRANGLER_CI_OVERRIDE_NAME:-yulalab-links-preview}" = "yulalab-links-preview" ] || {
+  echo "refused: this command deploys only to the Worker yulalab-links-preview" >&2; exit 2; }
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

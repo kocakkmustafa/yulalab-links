@@ -5,7 +5,7 @@
     {
       "path": "README.md",
       "publishedSha256": "90ebeeeb2c904007cc44b3f9751122896d95f0eb49a70bece0c17a4d65d81960",
-      "candidateSha256": "52dae4bdbee790fced015f419a7c32b9be7e5d7153c41c877fdcade35bc09ede",
+      "candidateSha256": "8f3ce0e9fe7912ea36f98e5e06a9375dc69d3939f9e83235e369220645de0610",
       "evidenceClass": "CANDIDATE_ONLY_NOT_PUBLICATION_EVIDENCE",
       "reason": "Correct historical main/Netlify/public evidence and PR4 preview/merge boundaries; no provider action or new publication acceptance. 2026-10-12 local public-copy correction: Record fresh live HTML/source parity and distinguish the unpublished local candidate; preserve registry dates, CSP and provider hold. Local candidate only; no publication or provider acceptance. 2026-10-20 approved theme and 14-language candidate: complete model source-to-target reviews, local synthetic tests and Next build evidence in workspace/implementation-01-2026-10-19/theme-14-acceptance. Browser theme/14-language acceptance remains open after user interruption; no native-speaker, real-device, provider, live DB/mail, security scan or publication acceptance. WEB-036: drop Burun Farki from the route table, mark Ostinato live, document the single generation step (build-embedded.py), 16 short links, 'Yula Lab' spelling, registry snapshot 2026-12-04. Candidate only. WEB-191: README bugünkü depo ve CI'a indirildi; yeni yayın kanıtı değildir. WEB-192: marka yazımı Yula Lab (K-76); yayın kanıtı değildir. YL-023: version parity and safe-fallback / no-fake-store contract section; yayın kanıtı değildir. YL-034: 404.html in the package, Workers preview and licence sections. Candidate only."
     },

@@ -3,8 +3,8 @@
   // `assets.directory` is left out on purpose: preview.sh and workers-preview-parity.py pass the
   // staged package (.github/ci/workers_stage.py) with --assets.
   // No main, binding, vars, account_id, route or custom domain (refused by workers_stage.py):
-  // the live address cannot be reached from this file, only the workers.dev address, which
-  // answers with noindex.
+  // this file names no live address, only the workers.dev address, which answers with noindex.
+  // Attach no custom domain to this Worker in the dashboard: that is outside this file's control.
   "name": "yulalab-links-preview",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
