@@ -14,8 +14,8 @@ Yula Lab ürün dizini ve doğrulanmış bağlantı hub'ı. Vanilla HTML/CSS/JS 
 Son bilinen canonical snapshot:
 
 ```text
-verifiedAt: 2026-12-04
-source registry SHA-256: f74697bfb86ccaea72d61c98ed98993e593a5d8e101a14fc2951187463c9dda6
+verifiedAt: 2026-12-22
+source registry SHA-256: 149393565495d878b5996ba8d9507740ac064e12d82dcdf974f21d8ab5b12179
 ```
 
 ## Sürüm eşliği ve güvenli geri dönüş (YL-023)

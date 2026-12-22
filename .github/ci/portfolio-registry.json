@@ -1,9 +1,9 @@
 {
   "generatedAt": "static",
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-22",
   "schema": {
     "version": 2,
-    "notes": "asOf is the site-zone date (Europe/Istanbul) this file was generated for. For every claim whose expiresAt is before asOf, the exporter removes the narration: statementTr, statementEn, scopeTr and scopeEn are empty strings, figures and figureWords are removed, publishableAsPresentTense is false, presentation is \"withheld\" and withheldReason is \"verification-window-closed\"; id, claimState, source, owner, verifiedAt and expiresAt are kept. The file can go stale after asOf (a claim can lapse after the build): a consumer MUST NOT show a claim statement or figure when expiresAt < today (site zone) and must treat presentation \"withheld\" as no statement. CI (export-public-registry --check) fails when a claim lapsed after asOf while the file still carries its statement; fix: regenerate with `npm run export:registry` and commit."
+    "notes": "asOf is the site-zone date (Europe/Istanbul) this file was generated for. For every claim whose expiresAt is before asOf, the exporter removes the narration: statementTr, statementEn, scopeTr and scopeEn are empty strings, figures and figureWords are removed, publishableAsPresentTense is false, presentation is \"withheld\" and withheldReason is \"verification-window-closed\"; id, claimState, source, owner, verifiedAt and expiresAt are kept. The file can go stale after asOf (a claim can lapse after the build): a consumer MUST NOT show a claim statement or figure when expiresAt < today (site zone) and must treat presentation \"withheld\" as no statement. CI (export-public-registry --check) fails when a claim lapsed after asOf while the file still carries its statement; fix: regenerate with `npm run export:registry` and commit. storeAddresses lists, per product and store, the addresses a store holds per language as read on verifiedAt: a field is {state:\"set\",url} (an address was read) or {state:\"empty\"} (the field was read and is empty). A record with notRead true means that store was not read at all (no languages, no version, no dates): it says nothing about whether the store has addresses, and a consumer must show neither \"available\" nor \"not available\" for it. In storeAddresses, a field is state set (an address), empty (read and empty) or notRecorded (a mail address, not a page); a consumer shows an address for set and nothing for the other two; a store with notRead true was not read."
   },
   "products": [
     {
@@ -15,17 +15,17 @@
           "kind": "web",
           "url": "https://braavolabs.com",
           "status": "live",
-          "source": "https://braavolabs.com (public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/ with 200; title 'Cross-vendor AI, under your control. | Braavolabs'; https://braavolabs.com/legal/account-deletion redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code, final address and title only, page content (pricing, claims) not read; authenticated features not reverified)",
-          "verifiedAt": "2026-12-04",
-          "expiresAt": "2027-01-19"
+          "source": "https://braavolabs.com (second public readback on 2026-12-22, YL-012 read 11:52-12:02: https://braavolabs.com, /support and /legal/account-deletion each answered 308 to the www.braavolabs.com address with the same path and 200, English, right page; status code, final address and language only, title and page content not read; this renews the window, the earlier readback follows) (public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/ with 200; title 'Cross-vendor AI, under your control. | Braavolabs'; https://braavolabs.com/legal/account-deletion redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code, final address and title only, page content (pricing, claims) not read; authenticated features not reverified)",
+          "verifiedAt": "2026-12-22",
+          "expiresAt": "2027-02-20"
         },
         {
           "kind": "ios",
           "url": "https://apps.apple.com/us/app/braavolabs/id6771440905",
           "status": "live",
-          "source": "https://itunes.apple.com/lookup?id=6771440905&country=us (US and TR public Apple lookup on 2026-12-02: resultCount=1, Braavolabs 1.2.0 (current version released 2026-11-24), Free, minimum iOS 17.0; store page https://apps.apple.com/us/app/braavolabs/id6771440905 returned 200; listing availability only)",
-          "verifiedAt": "2026-12-02",
-          "expiresAt": "2027-01-17"
+          "source": "https://itunes.apple.com/lookup?id=6771440905&country=us (YL-012 read 2026-12-22 11:52-12:02: public Apple lookup finds the app in TR, US and DE, live version 1.2.0; the full country list was not read; earlier US and TR public Apple lookup on 2026-12-02: resultCount=1, Braavolabs 1.2.0 (current version released 2026-11-24), Free, minimum iOS 17.0; store page https://apps.apple.com/us/app/braavolabs/id6771440905 returned 200; listing availability only)",
+          "verifiedAt": "2026-12-22",
+          "expiresAt": "2027-02-20"
         }
       ],
       "primaryCta": {
@@ -99,10 +99,10 @@
       "privacyUrl": "/privacy/braavolabs",
       "supportUrl": "/support",
       "deleteAccountUrl": "https://www.braavolabs.com/legal/account-deletion",
-      "deleteAccountSource": "https://braavolabs.com/legal/account-deletion (public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code and final address only, page content not read)",
-      "deleteAccountVerifiedAt": "2026-12-04",
-      "deleteAccountExpiresAt": "2027-01-19",
-      "updatedAt": "2026-12-04"
+      "deleteAccountSource": "https://braavolabs.com/legal/account-deletion (readback 2026-12-22, YL-012 read 11:52-12:02: 308 to https://www.braavolabs.com/legal/account-deletion, 200, English, right page; status code, final address and language only; earlier public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code and final address only, page content not read)",
+      "deleteAccountVerifiedAt": "2026-12-22",
+      "deleteAccountExpiresAt": "2027-02-20",
+      "updatedAt": "2026-12-22"
     },
     {
       "slug": "lifeos",
@@ -113,9 +113,9 @@
           "kind": "ios",
           "url": "https://apps.apple.com/app/id6771527233",
           "status": "live",
-          "source": "https://itunes.apple.com/lookup?id=6771527233&country=us (US and TR public Apple lookup on 2026-11-18: resultCount=1, LifeOS: Personal Life Tracker 1.6.1 (released 2026-11-15), Free, minimum iOS 16.0; store page https://apps.apple.com/app/id6771527233 returned 200; listing availability only)",
-          "verifiedAt": "2026-11-18",
-          "expiresAt": "2027-01-17"
+          "source": "https://itunes.apple.com/lookup?id=6771527233&country=us (YL-012 read 2026-12-22 11:52-12:02: public Apple lookup finds the app in TR, US and DE, live version 1.6.1; the full country list was not read; earlier US and TR public Apple lookup on 2026-11-18: resultCount=1, LifeOS: Personal Life Tracker 1.6.1 (released 2026-11-15), Free, minimum iOS 16.0; store page https://apps.apple.com/app/id6771527233 returned 200; listing availability only)",
+          "verifiedAt": "2026-12-22",
+          "expiresAt": "2027-02-20"
         },
         {
           "kind": "android",
@@ -157,7 +157,7 @@
       "supportUrl": "/support",
       "deleteAccountUrl": "/delete-account/lifeos",
       "deleteAccountSource": "src/app/[locale]/delete-account/lifeos/page.tsx (own-site route in this repository)",
-      "updatedAt": "2026-12-04"
+      "updatedAt": "2026-12-22"
     },
     {
       "slug": "gravita",
@@ -216,9 +216,9 @@
           "kind": "ios",
           "url": "https://apps.apple.com/app/id6794717868",
           "status": "live",
-          "source": "https://itunes.apple.com/lookup?id=6794717868&country=tr (public Apple lookup on 2026-12-01: resultCount=1, Ostinato: Music Practice 1.0.2 (current version released 2026-11-24), Free, minimum iOS 15.0; listing availability only; no Google Play listing exists)",
-          "verifiedAt": "2026-12-01",
-          "expiresAt": "2027-01-30"
+          "source": "https://itunes.apple.com/lookup?id=6794717868&country=tr (YL-012 read 2026-12-22 11:52-12:02: public Apple lookup finds the app in TR, US and DE, live version 1.0.2; the full country list was not read; earlier public Apple lookup on 2026-12-01: resultCount=1, Ostinato: Music Practice 1.0.2 (current version released 2026-11-24), Free, minimum iOS 15.0; listing availability only; no Google Play listing exists)",
+          "verifiedAt": "2026-12-22",
+          "expiresAt": "2027-02-20"
         }
       ],
       "primaryCta": {
@@ -232,7 +232,7 @@
       "supportUrl": "/support",
       "deleteAccountUrl": "/delete-account/motion",
       "deleteAccountSource": "src/app/[locale]/delete-account/motion/page.tsx (own-site route; its description names Ostinato among the apps sharing the Motion account)",
-      "updatedAt": "2026-12-04"
+      "updatedAt": "2026-12-22"
     },
     {
       "slug": "choreia",
@@ -249,6 +249,649 @@
       "privacyUrl": "/privacy/motion",
       "supportUrl": "/support",
       "updatedAt": "2026-08-19"
+    }
+  ],
+  "storeAddresses": [
+    {
+      "product": "lifeos",
+      "store": "apple",
+      "liveVersion": "1.6.1",
+      "countriesRead": [
+        "tr",
+        "us",
+        "de"
+      ],
+      "languages": {
+        "tr": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/privacy/lifeos"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "/delete-account/lifeos"
+          },
+          "support": {
+            "state": "set",
+            "url": "/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "/projects/lifeos"
+          }
+        },
+        "en-US": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/lifeos"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "/en/delete-account/lifeos"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "/projects/lifeos"
+          }
+        }
+      },
+      "source": "Apple store address fields and live version read on 2026-12-22 (public Apple lookup in TR, US and DE); full country list not read",
+      "verifiedAt": "2026-12-22",
+      "expiresAt": "2027-02-20"
+    },
+    {
+      "product": "lifeos",
+      "store": "google-play",
+      "liveVersion": null,
+      "countriesRead": [],
+      "languages": {
+        "default": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/privacy/lifeos"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "/delete-account/lifeos"
+          },
+          "support": {
+            "state": "notRecorded"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "/projects/lifeos"
+          }
+        }
+      },
+      "source": "Google Play store address fields read on 2026-12-22: one value per app, no country variants seen; page addresses only, a contact mail is not recorded here; no version and no country read",
+      "verifiedAt": "2026-12-22",
+      "expiresAt": "2027-02-20"
+    },
+    {
+      "product": "braavolabs",
+      "store": "apple",
+      "liveVersion": "1.2.0",
+      "countriesRead": [
+        "tr",
+        "us",
+        "de"
+      ],
+      "languages": {
+        "tr": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "en": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "es-419": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "pt-BR": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "de": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "fr": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "ja": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "ar": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "it": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "ko": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "id": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "pl": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "hi": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        },
+        "zh-Hans": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/braavolabs"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "set",
+            "url": "https://braavolabs.com/support"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        }
+      },
+      "source": "Apple store address fields and live version read on 2026-12-22 (public Apple lookup in TR, US and DE); full country list not read; the read noted the Braavolabs addresses by host and path, https is the scheme of the readback",
+      "verifiedAt": "2026-12-22",
+      "expiresAt": "2027-02-20"
+    },
+    {
+      "product": "braavolabs",
+      "store": "google-play",
+      "liveVersion": null,
+      "countriesRead": [],
+      "languages": {
+        "default": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "https://braavolabs.com/privacy"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "https://braavolabs.com/legal/account-deletion"
+          },
+          "support": {
+            "state": "notRecorded"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "https://braavolabs.com"
+          }
+        }
+      },
+      "source": "Google Play store address fields read on 2026-12-22: one value per app, no country variants seen; page addresses only, a contact mail is not recorded here; no version and no country read",
+      "verifiedAt": "2026-12-22",
+      "expiresAt": "2027-02-20"
+    },
+    {
+      "product": "ostinato",
+      "store": "apple",
+      "liveVersion": "1.0.2",
+      "countriesRead": [
+        "tr",
+        "us",
+        "de"
+      ],
+      "languages": {
+        "tr": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/tr/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/tr/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "en": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "es-419": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/es-419/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "pt-BR": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/pt-BR/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "de": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/de/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "fr": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/fr/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "ja": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/ja/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "ar": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/ar/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "it": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/it/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "ko": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/ko/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "id": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/id/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "pl": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/pl/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "hi": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/hi/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        },
+        "zh-Hans": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/zh-Hans/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "empty"
+          },
+          "support": {
+            "state": "set",
+            "url": "/en/support"
+          },
+          "marketing": {
+            "state": "empty"
+          }
+        }
+      },
+      "source": "Apple store address fields and live version read on 2026-12-22 (public Apple lookup in TR, US and DE); full country list not read",
+      "verifiedAt": "2026-12-22",
+      "expiresAt": "2027-02-20"
+    },
+    {
+      "product": "ostinato",
+      "store": "google-play",
+      "liveVersion": null,
+      "countriesRead": [],
+      "languages": {
+        "default": {
+          "privacyPolicy": {
+            "state": "set",
+            "url": "/en/privacy/motion"
+          },
+          "privacyChoices": {
+            "state": "set",
+            "url": "/en/delete-account/motion"
+          },
+          "support": {
+            "state": "notRecorded"
+          },
+          "marketing": {
+            "state": "set",
+            "url": "/"
+          }
+        }
+      },
+      "source": "Google Play store address fields read on 2026-12-22: one value per app, no country variants seen; page addresses only, a contact mail is not recorded here; no version and no country read",
+      "verifiedAt": "2026-12-22",
+      "expiresAt": "2027-02-20"
     }
   ]
 }
