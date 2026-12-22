@@ -1,0 +1,41 @@
+Yula Lab Links — Proprietary License
+==============================================
+
+Copyright (c) 2025–2026 Mustafa Kaan Koçak (Yula Lab). All rights reserved.
+
+This repository contains the source code, design and content of the public
+link hub of Yula Lab — an independent product lab based in Türkiye.
+
+The code, copy, brand assets and graphics in this repository are the
+intellectual property of Yula Lab and are provided here as a read-only
+reference of the production deployment at https://links.yulalab.com.
+
+What you MAY do
+---------------
+- Read the source for educational reference.
+- Open issues or send pull requests proposing changes; Yula Lab decides
+  whether to accept them.
+- Quote short snippets of the code in articles or talks with attribution.
+
+What you MAY NOT do without prior written permission
+-----------------------------------------------------
+- Redistribute, sublicense or sell the source code, copy, assets or
+  derivatives.
+- Use the Yula Lab name, logo, banner, brand colors or trademarks in any
+  product, service or marketing material.
+
+Third-party material
+--------------------
+Platform glyphs from Simple Icons are CC0-1.0 (https://simpleicons.org) and
+are not covered by the terms above. Platform names and logos are trademarks
+of their respective owners.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For partnership, content licensing or press requests:
+  support@yulalab.com

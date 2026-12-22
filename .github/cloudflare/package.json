@@ -1,0 +1,12 @@
+{
+  "name": "yulalab-links-preview-tools",
+  "description": "Pinned wrangler for the Workers preview and its check. Nothing here is part of the published site.",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

@@ -1,11 +1,16 @@
 {
-  // WEB-190: links statik varlik Workers onizleme yapilandirmasi (yalniz yerel; yayin yok).
-  // `assets.directory` bilerek yok: workers-preview-parity.py sahnelenen paketi --assets ile verir.
-  // main, run_worker_first, binding, vars, account_id, routes YOK: Worker kodu calismaz.
+  // YL-034: static-asset Worker for the preview of links.yulalab.com. No Worker code runs.
+  // `assets.directory` is left out on purpose: preview.sh and workers-preview-parity.py pass the
+  // staged package (.github/ci/workers_stage.py) with --assets.
+  // No main, binding, vars, account_id, route or custom domain (refused by workers_stage.py):
+  // the live address cannot be reached from this file, only the workers.dev address, which
+  // answers with noindex.
   "name": "yulalab-links-preview",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
-    "not_found_handling": "none",
+    "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   }
 }

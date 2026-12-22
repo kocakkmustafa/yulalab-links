@@ -1,7 +1,8 @@
-"""Validate local hosting files and stage the exact five-file static artifact."""
+"""Validate local hosting files and stage the exact six-file static artifact."""
 import base64
 import hashlib
 import json
+import re
 import shutil
 import sys
 import tomllib
@@ -80,7 +81,14 @@ script_src = next(d.split()[1:] for d in rules["/*"]["Content-Security-Policy"].
 assert sorted(script_src) == sorted(f"'sha256-{h}'" for h in script_hashes), "script-src must list exactly the inline script hashes"
 script_hash = script_hashes[0] if len(script_hashes) == 1 else script_hashes
 
-files = ("index.html", "_headers", "_redirects", "robots.txt", "sitemap.xml")
+# YL-034: 404.html answers every unknown or removed address (status 404) with the same bytes on every
+# host. It must work under the shared CSP: no script, nothing loaded, only links back to the hub.
+missing = (root / "404.html").read_text(encoding="utf-8")
+assert '<meta name="robots" content="noindex">' in missing
+assert not re.search(r"<script|<link|<img|<iframe|<form|@import|url\(|https?:|http-equiv|\son\w+=", missing, re.I), "404.html must stay self-contained"
+assert set(re.findall(r'href="([^"]*)"', missing)) == {"/", "/?lang=en"}, "404.html links only to the hub"
+
+files = ("index.html", "404.html", "_headers", "_redirects", "robots.txt", "sitemap.xml")
 destination = Path(sys.argv[1]).resolve()
 assert destination != root and root not in destination.parents, "artifact must be outside publish root"
 destination.mkdir(parents=True, exist_ok=False)
