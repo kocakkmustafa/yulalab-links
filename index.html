@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-nJ3VGEORJHik5202JHaRr4fABzwbkpT7zk11dhr+yGw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-vv+TKwbAXMU/bkRAJPycM0wGRGn7Fu+TzgQYq8LSr98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -1827,7 +1827,7 @@ var ENABLED = false;
 // The rules and words are those of yulalab.com. Copies of its cookie name, campaign tags and texts:
 // .github/ci/locale-contract.test.cjs compares them with .github/ci/site-visit-rules.json (source commit named there).
 //
-// Nothing is read (except the choice itself), kept or sent without a stored yes. The choice is made on
+// Nothing is read (except the choice itself and the browser's own signals), kept or sent without a stored yes. The choice is made on
 // yulalab.com and not here: only a cookie that a server sets lasts the promised 12 months in every browser,
 // and only there No and Yes stand side by side for this page and the site alike. This page asks and leads there.
 const VISIT_COOKIE = 'yula_count_visits';
@@ -2710,6 +2710,7 @@ window.go = navigate;
   window.addEventListener('popstate', reportCurrentView);
   // Back from the page of the choice, or from any other tab: the answer may be a new one.
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') sync(); });
+  window.addEventListener('focus', sync); // the choice may stand in a second window beside this one
   document.addEventListener('prerenderingchange', sync);
   window.addEventListener('pageshow', function(event){ if(event.persisted) sync(); });
   sync();

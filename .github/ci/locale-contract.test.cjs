@@ -22,7 +22,7 @@ const keys = ['holding','bl','lo','gravita','lissom','jablab','ostinato','chorei
 function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=false, blockedStorageRead=false,
   blockedStorageWrite=false, network='pending', enabled=false, search, hash='#lifeos', browserLanguages,
   browserLanguage='tr', osDark=false, blockedHistory=false, clock=TODAY+'T09:00:00Z',
-  cookie='', nav={}, docProps={}, blockedSession=false} = {}){
+  cookie='', nav={}, docProps={}, win={}, blockedSession=false} = {}){
   const listeners = {}, windowListeners = {}, mediaListeners = [], requests = [], beacons = [], sessionReads = [], writes = [], historyEntries = [], historyWrites = [], scrolls = [];
   let location = new URL('https://links.yulalab.com/' + (search === undefined ? '?lang='+locale : search) + hash);
   let dark = osDark, randoms = 16;
@@ -88,6 +88,7 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
   const history={pushState(state,title,url){if(blockedHistory)throw Error('history unavailable');historyEntries.push(location.href);historyWrites.push(['push',String(url)]);location=new URL(url,location);},replaceState(state,title,url){if(blockedHistory)throw Error('history unavailable');historyWrites.push(['replace',String(url)]);location=new URL(url,location);}};
   const media={get matches(){return dark;},addEventListener(name,fn){if(name==='change')mediaListeners.push(fn);}};
   const window={get location(){return location;},scrollX:0,scrollY:0,scrollTo(value){scrolls.push(value);},matchMedia(query){return query==='(prefers-color-scheme: dark)'?media:{matches:false};},addEventListener(name,fn){(windowListeners[name]||=[]).push(fn);}};
+  Object.assign(window,win);
   class FixedDate extends Date {constructor(...args){super(...(args.length?args:[clock]));}static now(){return Date.parse(clock);}}
   let resolveFetch, rejectFetch;
   const fetchResult = new Promise((resolve,reject)=>{resolveFetch=resolve;rejectFetch=reject;});
@@ -470,6 +471,7 @@ for(const [name,options] of [
   ['no answer',{}],['a no',{cookie:'yula_count_visits=no'}],['a yes beside a no',{cookie:YES+'; yula_count_visits=no'}],
   ['another value',{cookie:'yula_count_visits=yes1'}],['another cookie',{cookie:'xyula_count_visits=yes; yula_count_speed=yes'}],
   ['Global Privacy Control over a yes',{cookie:YES,nav:{globalPrivacyControl:true}}],['Do Not Track over a yes',{cookie:YES,nav:{doNotTrack:'1'}}],
+  ['the old form of Do Not Track over a yes',{cookie:YES,win:{doNotTrack:'1'}}],
 ]){
   test('refused by '+name+': nothing is read, kept or sent, and what the tab still holds goes',()=>{
     const b=boot({enabled:true,search:'?lang=tr&utm_source=google',...options});
@@ -483,7 +485,7 @@ for(const [name,options] of [
 
 test('who has answered, sends a signal or keeps no cookies is not asked',()=>{
   assert.ok(asks(boot({enabled:true})));assert.ok(asks(boot({enabled:true,cookie:'yula_count_visits=maybe'})));
-  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{nav:{cookieEnabled:false}}])
+  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{win:{doNotTrack:'1'}},{nav:{cookieEnabled:false}}])
     assert.ok(!asks(boot({enabled:true,...options})),JSON.stringify(options));
 });
 
@@ -495,6 +497,44 @@ test('a yes given in the other tab counts the open page once; a no taken there e
   assert.equal(b.session.size,0);assert.ok(!asks(b));clickProduct(b);assert.equal(b.beacons.length,1);
   b.doc.cookie='';b.doc.visibilityState='hidden';b.dispatchDocument('visibilitychange');assert.ok(!asks(b));
   b.doc.visibilityState='visible';b.dispatchDocument('visibilitychange');assert.ok(asks(b),'after 12 months the question is open again');
+});
+
+test('the events are exactly what the site accepts: address, fields, page and target',async()=>{
+  const b=boot({locale:'en',enabled:true,cookie:YES,search:'?lang=en&utm_source=google'});
+  const link={target:{closest:()=>({href:'https://apps.apple.com/app/id6771527233?ct=jane#x'})}};
+  for(const fn of b.listeners.auxclick){fn({...link,button:2});fn({...link,button:1});}
+  const [view,click,...more]=await b.sent();assert.equal(more.length,0,'a right click is no visit to the store');
+  const common={v:1,locale:'en',page:'/links/lifeos',session:view.session,source:'google',product:'lifeos'};
+  assert.deepEqual(view,{...common,event:'product_view'});
+  assert.deepEqual(click,{...common,event:'store_outbound',target:'https://apps.apple.com/app/id6771527233',targetCategory:'store'});
+  assert.ok(b.beacons.every(item=>item.url==='https://yulalab.com/api/events'));
+  assert.deepEqual([...b.session.keys()].sort(),['yula.session','yula.utm']);assert.equal(b.saved.size,0,'nothing outlives the tab');
+});
+
+for(const [name,leave] of [['coming back',b=>b.dispatchDocument('visibilitychange')],['a second window beside it',b=>b.dispatchWindow('focus')]]){
+  test('a no taken elsewhere empties the tab without a click, on the start page too: '+name,()=>{
+    const b=boot({enabled:true,cookie:YES,hash:''});clickProduct(b);assert.ok(b.session.size);
+    b.doc.cookie='yula_count_visits=no';leave(b);assert.equal(b.session.size,0);
+  });
+}
+
+test('before a yes the address of the visit is not looked at for campaign tags',()=>{
+  const code=inline.slice(inline.indexOf('function track(event'));
+  assert.ok(code.indexOf('if(!visitAllowed())')<code.indexOf('utm()'));
+  assert.equal(inline.split('utm()').length-1,2,'its definition and the one call after the consent');
+  assert.equal(inline.split("'utm_'").length-1,1);
+});
+
+test('the question is shown only while it is open, and hands its focus to the footer when it closes',()=>{
+  const css=html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.deepEqual(css.split('\n').filter(line=>/\.sb-ask\s*\{/.test(line)).map(line=>line.match(/^(.*?)\{.*?(display:\w+)/).slice(1)),
+    [['.sb-ask','display:none'],['html[data-visit-question] .sb-ask','display:block']]);
+  for(const [from,want] of [['visit-question',1],['language',0]]){
+    const b=boot({enabled:true});let moved=0;
+    b.metas.set('.page.active [data-focus="visit-choice"]',{focus(){moved++;}});
+    b.doc.activeElement={getAttribute:()=>from};b.doc.cookie=YES;b.dispatchDocument('visibilitychange');
+    assert.equal(moved,want,from);assert.ok(!asks(b));
+  }
 });
 
 test('only sendBeacon: missing, refusing or failing, no other request takes its place',()=>{
