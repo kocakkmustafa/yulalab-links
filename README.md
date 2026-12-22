@@ -90,6 +90,27 @@ python3 -m http.server 3300 --bind 127.0.0.1
 
 - Site Netlify üzerinden sunulur. `netlify.toml` yalnız `publish = "."` ve yayın tetiği `ignore` içerir; build komutu, eklenti ya da function yoktur.
 - WEB-057: üretim derlemesi yalnız `release:` ile başlayan commit satırında ya da `release-*` etiketinde koşar (`.github/netlify/ignore-build.sh`). Birleştirme başlığında `[skip netlify]` bulunur.
-- Yayın paketi, `netlify-contract.py`nin sahnelediği beş dosyadır: `index.html`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`.
-- Kaldırılan `/burunfarki`, `/burunfark` ve `/bf` için ilk yanıt yönlendirmesiz 404'tür (statik sözleşme; canlı durum kodu bu depodan doğrulanmaz).
+- Yayın paketi, `netlify-contract.py`nin sahnelediği altı dosyadır: `index.html`, `404.html`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`.
+- Kaldırılan `/burunfarki`, `/burunfark` ve `/bf` için ilk yanıt yönlendirmesiz 404'tür; gövde her bilinmeyen adresteki gibi `404.html`dir (statik sözleşme; canlı durum kodu bu depodan doğrulanmaz).
 - Bu belge yayın kanıtı değildir.
+
+## Cloudflare Workers önizlemesi (YL-034)
+
+Aynı paket, Worker kodu olmadan statik varlık olarak sunulur. Yapılandırma `.github/cloudflare/wrangler.jsonc`: hesap, adres, bağlama ve Worker kodu içermez; `workers_stage.py` başka anahtarı reddeder.
+
+- `workers_stage.py` Netlify paketini sahneler ve yalnız kopyaya Workers'ın Netlify gibi yanıt vermesi için gereken kuralları ekler: kısa yolların `/` ile biten biçimi, `/index.html` için 200, `*.workers.dev` adlarına bağlı `X-Robots-Tag: noindex, nofollow`.
+- `workers-preview-parity.py` gerçek bir yerel Worker'da her adresin durum kodunu, hedefini, başlıklarını, türünü ve baytlarını Netlify kurallarının belgelere dayalı modeliyle karşılaştırır; `--self-test` her fark türünü bozup kırmızı olduğunu kanıtlar; `--base https://<ad>.workers.dev` aynı denetimi gerçek önizlemeye yapar. Paket dışındaki depo dosyaları Workers'ta 404'tür; Netlify depo kökünü yayımladığından orada bu dosyalar için aynı yanıt beklenmez. İki yerel denetim CI'da hesapsız koşar.
+- `preview.sh` tek dağıtım komutudur; `--dry-run` hesapsız paketler, hiçbir şey yüklemez.
+
+```bash
+(cd .github/cloudflare && npm ci --ignore-scripts)
+python3 .github/ci/workers-preview-parity.py
+python3 .github/ci/workers-preview-parity.py --self-test
+sh .github/cloudflare/preview.sh --dry-run
+```
+
+`.github/cloudflare/package.json` yalnız bu denetim ve önizleme için sabit sürümlü `wrangler` getirir; sitenin kendisinin bağımlılığı yoktur.
+
+## Lisans
+
+Kod ve içerik Yula Lab'a aittir, tüm hakları saklıdır: `LICENSE`.

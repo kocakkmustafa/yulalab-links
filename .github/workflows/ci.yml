@@ -68,6 +68,31 @@ jobs:
           cat "$RUNNER_TEMP/links-static-manifest.json"
           sha256sum "$RUNNER_TEMP/links-static"/*
           echo "No Actions artifact or cache upload; exact static package and source guards remain mandatory."
+  workers-preview:
+    # YL-034: every address on a real local Worker against the Netlify rules. No account, no secret, no upload.
+    name: Workers preview parity (local, no account)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.9.0
+      - name: Install the locked wrangler (no install scripts)
+        working-directory: .github/cloudflare
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Every address answers as on Netlify
+        run: python3 .github/ci/workers-preview-parity.py
+      - name: Each kind of difference goes red
+        run: python3 .github/ci/workers-preview-parity.py --self-test
+      - name: The preview command packs without an account
+        run: sh .github/cloudflare/preview.sh --dry-run
   deploy-gate:
     # WEB-057 / K-H1: main'e giden PR başlığında `[skip netlify]` ya da `release:` yoksa kırmızı.
     # Başlık düzenlenince iş yeniden koşmaz (`edited` dinlenmez); düzelttikten sonra boş commit ya da

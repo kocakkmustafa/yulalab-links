@@ -1,28 +1,27 @@
-"""WEB-190: Netlify <-> Cloudflare Workers statik varlik YEREL onizleme esdegerlik olcumu.
+"""YL-034: every address of the links site on a real local Worker, compared with the Netlify rules.
 
-Kullanim (depo kokunden; hesap, giris, yayin YOK):
-    python3 .github/ci/workers-preview-parity.py [--live] [--port N]
+    python3 .github/ci/workers-preview-parity.py                 # local Worker, no account, no login
+    python3 .github/ci/workers-preview-parity.py --self-test     # one break per kind, each must go red
+    python3 .github/ci/workers-preview-parity.py --base https://<preview>.workers.dev    # a real preview, GET/HEAD only
 
-Ne yapar:
-  1. `netlify-contract.py <gecici dizin>` ile yayin paketini sahneler (paket icerigi onun tek kaynagi).
-  2. Sabit surumlu wrangler'i depo DISI gecici dizinde `npm exec --yes --package=wrangler@<surum>
-     -- wrangler dev` ile 127.0.0.1:33xx'te baslatir (yalniz yerel; `--remote`, deploy, versions, pages YOK).
-     Durum `--persist-to` ile gecici dizine gider; depoya dosya yazilmaz.
-  3. `_headers` kurallarini (/, /index.html, /robots.txt, /sitemap.xml, bir 302, bir 404), yanit kodlarini
-     (url-matrix-contract.py varsa onu BASE_URL ile kosar; yoksa `_redirects`ten turetilen 16 kisayol 302 +
-     Location, /burunfarki /burunfark /bf ve uydurma yol 404) ve paket disi dosyalarin 404'unu olcer.
-  4. Netlify'dan ayrilan davranislar `fark` olarak listelenir. Kabul edilenler asagidaki IZIN listesinde
-     gerekceyle durur; listede olmayan fark KIRMIZI (cikis 1).
-  5. `--live`: ayni yollari https://links.yulalab.com'dan yalniz GET ile okur, baslik farkini BILGI olarak
-     yazar (kirmizi degil; canli eski surumde olabilir).
-Cikti: tek JSON ozeti (stdout). wrangler `login`/hesap isterse cikis 2 ve `ENGEL` yazar.
+What Netlify answers is derived from the shared files (_redirects, _headers, the package) and
+.github/ci/url-matrix.json, never from the staged Workers copies, so a fault in workers_stage.py is
+seen too. Netlify's documented rules used here: a rule matches with and without a trailing slash,
+paths are case-sensitive, a 302 passes the query on, 404.html answers every unknown path with 404.
+It is a model of those rules; nothing here reads the live site. Two things are decided for Workers alone:
+WORKERS_ONLY (forms Netlify does not document) and repository files outside the package, which must be 404
+here (netlify.toml publishes the repository root, so there a public file like README.md is reachable).
+Kinds of difference: package, status, location, header, robots, type, content, extra-header.
+wrangler: .github/cloudflare/node_modules (npm ci --ignore-scripts there) or WRANGLER_BIN; the version
+must be the one pinned in .github/cloudflare/package.json. Exit 0 same, 1 different, 2 could not run.
 """
-import base64
-import hashlib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 import http.client
 import json
 import os
-import re
+import secrets
 import shutil
 import signal
 import socket
@@ -30,233 +29,363 @@ import subprocess
 import sys
 import tempfile
 import time
-from html.parser import HTMLParser
-from pathlib import Path
 
-WRANGLER_VERSION = "4.173.1"  # sabit; lisans: wrangler MIT OR Apache-2.0, workerd Apache-2.0
-HOST = "127.0.0.1"
-LIVE_HOST = "links.yulalab.com"
-root = Path(__file__).resolve().parents[2]
-CONFIG = root / ".github" / "cloudflare" / "wrangler.jsonc"
-FORBIDDEN_KEYS = ("main", "run_worker_first", "account_id", "routes", "route", "vars", "kv_namespaces",
-                  "d1_databases", "r2_buckets", "services", "durable_objects", "queues", "ai", "binding",
-                  "triggers", "workers_dev")
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import workers_stage  # noqa: E402
 
-# Kabul edilen Netlify <-> Workers farklari: (yol, tur) -> gerekce. Burada olmayan fark kirmizidir.
-IZIN = {
-    ("/index.html", "durum"): "Workers html_handling auto-trailing-slash /index.html'i 307 ile / adresine yonlendirir (Netlify 200); "
-                              "html_handling none secilirse / 404 olur (olculdu), bu yuzden fark kabul. Location / olmak zorunda.",
+root = workers_stage.root
+LIVE_NAME, PREVIEW_NAME = "links.yulalab.com", "yulalab-links-preview.example.workers.dev"
+CACHE = "public, max-age=0, must-revalidate"
+TYPES = {"index.html": "text/html; charset=utf-8", "404.html": "text/html; charset=utf-8",
+         "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml"}
+# Headers of the local Worker that are compared elsewhere or say nothing. Anything else (a cookie, CORS ...) is a
+# difference. Cloudflare's own edge adds EDGE; they are allowed only when a real preview is read.
+NEUTRAL = {"date", "etag", "content-length", "transfer-encoding", "connection", "keep-alive", "cf-cache-status",
+           "location", "content-type", "cache-control", "x-robots-tag"}
+EDGE = {"vary", "server", "age", "accept-ranges", "last-modified", "content-encoding", "cf-ray", "alt-svc", "nel",
+        "report-to", "server-timing"}
+# Forms that Netlify does not document. Pinned as Workers answers them: path -> (status, exact Location, file).
+# All stay on the same host; /404 is the 404 page asked for by its own name (it carries noindex).
+WORKERS_ONLY = {
+    "/404": (200, None, "404.html"),
+    "/404.html": (307, "/404", None),
+    "/404/": (307, "/404", None),
+    "/index": (307, "/", None),
+    "//lifeos": (307, "/lifeos", None),
+    "//bf": (307, "/bf", None),
+    "/%6cifeos": (307, "/lifeos", None),
+    "//example.com/lifeos": (307, "/example.com/lifeos", None),
 }
+RUN = "x-parity-run"  # every local answer must carry this run's token: proof that our own Worker answered
 
 
-def fail(msg, code=1):
-    print(msg, file=sys.stderr)
-    sys.exit(code)
+class CannotRun(Exception):
+    pass
 
 
-def parse_headers():
-    rules, current = {}, None
-    for line in (root / "_headers").read_text().splitlines():
-        if not line.strip():
-            continue
-        if not line.startswith(" "):
-            current = line
-            rules[current] = {}
-        else:
-            key, value = line.strip().split(":", 1)
-            rules[current][key.strip()] = value.strip()
-    return rules
+class NoAnswer(CannotRun):
+    pass
 
 
-def inline_script_hashes():
-    class P(HTMLParser):
-        def __init__(self):
-            super().__init__(convert_charrefs=False)
-            self.s, self.inside = [], False
-
-        def handle_starttag(self, tag, attrs):
-            if tag == "script":
-                self.inside = True
-                self.s.append("")
-
-        def handle_data(self, data):
-            if self.inside:
-                self.s[-1] += data
-
-        def handle_endtag(self, tag):
-            if tag == "script":
-                self.inside = False
-
-    p = P()
-    p.feed((root / "index.html").read_text())
-    return sorted(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in p.s)
-
-
-def check_config():
-    text = "\n".join(l for l in CONFIG.read_text().splitlines() if not l.strip().startswith("//"))
-    cfg = json.loads(text)
-    bad = [k for k in FORBIDDEN_KEYS if k in cfg]
-    assert not bad, f"yasak anahtar: {bad}"
-    assert set(cfg) == {"name", "compatibility_date", "assets"}, f"beklenmeyen anahtar: {sorted(cfg)}"
-    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", cfg["compatibility_date"])
-    assert cfg["assets"].get("not_found_handling") == "none" and cfg["assets"].get("html_handling")
-    assert "directory" not in cfg["assets"] or cfg["assets"]["directory"]
-    return cfg
-
-
-def free_port(start):
-    for p in range(start, 3400):
-        with socket.socket() as s:
-            if s.connect_ex((HOST, p)) != 0:
-                return p
-    fail("ENGEL: 3300-3399 araliginda bos port yok", 2)
-
-
-def get(host, port, path, tls=False):
-    c = (http.client.HTTPSConnection(host, timeout=20) if tls else http.client.HTTPConnection(host, port, timeout=20))
-    c.request("GET", path, headers={"User-Agent": "yulalab-parity/1"})
-    r = c.getresponse()
-    r.read()
-    out = {"status": r.status, "headers": {k.lower(): v for k, v in r.getheaders()}}
-    c.close()
+def security_headers():
+    out, inside = {}, False
+    for line in (root / "_headers").read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith(" "):
+            inside = line == "/*"
+        elif line.strip() and inside:
+            name, value = line.strip().split(":", 1)
+            out[name.lower()] = value.strip()
+    assert len(out) == 6, "the six global security headers are the contract"
     return out
 
 
-def expected_headers(rules, path):
-    h = dict(rules["/*"])
-    h.update(rules.get(path, {}))
-    return h
+def expectations():
+    """[(method, path, status, target as (query, fragment) or None, file whose bytes answer or None)]"""
+    lines = (root / "_redirects").read_text(encoding="utf-8").splitlines()
+    rules = {source: to for source, to, _status in (line.split() for line in lines if line.strip())}
+    files = {"/": "index.html", "/index.html": "index.html", "/robots.txt": "robots.txt", "/sitemap.xml": "sitemap.xml"}
+    rows = {}
+    for row in json.loads((root / ".github/ci/url-matrix.json").read_text(encoding="utf-8"))["rows"]:
+        parts = urlsplit(row["path"])
+        target = (parts.query, urlsplit(row["location"]).fragment) if row["status"] == 302 else None
+        if rules.get(parts.path) != row["location"]:
+            raise CannotRun(f"url-matrix.json and _redirects disagree about {row['path']}")
+        rows[row["path"]] = (row["status"], target, {200: files.get(parts.path), 404: "404.html"}.get(row["status"]))
+    for source, to in rules.items():
+        fragment = urlsplit(to).fragment
+        for path, query in ((source, ""), (source + "/", ""), (source + "?lang=en", "lang=en"), (source + "/?lang=en", "lang=en"),
+                            (source + "?lang=ar&utm_source=a%20b&u=//example.com", "lang=ar&utm_source=a%20b&u=//example.com")):
+            rows[path] = (302, (query, fragment), None)
+        rows[source.upper()] = (404, None, "404.html")
+    for path, name in files.items():
+        rows[path] = rows[path + "?lang=en"] = (200, None, name)
+    for path in ("/burunfarki", "/burunfark", "/bf"):  # removed for good (WEB-036)
+        for form in (path, path + "/", path + ".html", path + "?lang=en"):
+            rows[form] = (404, None, "404.html")
+    for path in ("/_headers", "/_redirects", "/README.md", "/LICENSE", "/netlify.toml", "/.github/ci/url-matrix.json",
+                 "/.git/HEAD", "/lifeos/x", "/lifeos.html", "/constructor"):
+        rows[path] = (404, None, "404.html")
+    out = [("GET", path, *want) for path, want in rows.items()]
+    return out + [("HEAD", path, *rows[path]) for path in ("/", "/robots.txt", "/lifeos", "/bf")]
 
 
-def main():
-    live = "--live" in sys.argv
-    port0 = 3350
-    if "--port" in sys.argv:
-        port0 = int(sys.argv[sys.argv.index("--port") + 1])
-    check_config()
-    rules = parse_headers()
-    hashes = inline_script_hashes()
-    csp = rules["/*"]["Content-Security-Policy"]
-    script_src = next(d.split()[1:] for d in csp.split(";") if d.split() and d.split()[0] == "script-src")
-    assert sorted(script_src) == hashes, "CSP script-src ozetleri index.html satir ici betiklerle ayni degil"
+def package_diffs(package):
+    """The staged package holds exactly the known files and rules, also those no request would find."""
+    diffs = []
+    want = {"404.html", "_headers", "_redirects", "index.html", "robots.txt", "sitemap.xml"}
+    got = {str(p.relative_to(package)) for p in package.rglob("*") if not p.is_dir()}
+    if got != want:
+        diffs.append(("package", "files", sorted(want), sorted(got)))
+    shared = [line.split() for line in (root / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip()]
+    rules = sorted(shared + [[s + "/", t, c] for s, t, c in shared] + [["/index.html", "/", "200"]])
+    staged = sorted(line.split() for line in (package / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip())
+    if staged != rules:
+        diffs.append(("package", "_redirects", [r for r in rules if r not in staged], [r for r in staged if r not in rules]))
+    return diffs
 
-    tmp = Path(tempfile.mkdtemp(prefix="links-workers-parity-"))
-    assert tmp != root and root not in tmp.parents
-    stage = tmp / "stage"
-    subprocess.run([sys.executable, str(root / ".github/ci/netlify-contract.py"), str(stage)],
-                   check=True, stdout=subprocess.DEVNULL)
-    staged = sorted(p.name for p in stage.iterdir())
-    port, inspector = free_port(port0), None
-    inspector = free_port(port + 1)
-    env = dict(os.environ, WRANGLER_SEND_METRICS="false", CI="1", XDG_CONFIG_HOME=str(tmp / "xdg"),
-               WRANGLER_LOG_PATH=str(tmp / "logs"), WRANGLER_HIDE_BANNER="true", NO_COLOR="1")
-    for k in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL"):
-        env.pop(k, None)
-    cmd = ["npm", "exec", "--yes", f"--package=wrangler@{WRANGLER_VERSION}", "--", "wrangler", "dev",
-           "--config", str(CONFIG), "--assets", str(stage), "--ip", HOST, "--port", str(port),
-           "--inspector-port", str(inspector), "--persist-to", str(tmp / "state")]
-    assert "--remote" not in cmd
-    logf = open(tmp / "wrangler.log", "w")
-    proc = subprocess.Popen(cmd, cwd=tmp, env=env, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
-    results = {"checks": 0, "fark": [], "hata": [], "bilgi": []}
+
+def ask(base, method, path, name=None, extra=None):
+    parts = urlsplit(base)
+    cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
+    conn = cls(parts.hostname, parts.port, timeout=30)
     try:
-        deadline = time.time() + 420
-        while True:
-            if proc.poll() is not None:
-                fail("ENGEL: wrangler cikti:\n" + (tmp / "wrangler.log").read_text()[-800:], 2)
-            log = (tmp / "wrangler.log").read_text()
-            if re.search(r"(?i)wrangler login|not logged in|CLOUDFLARE_API_TOKEN|select an account|authenticat", log):
-                fail("ENGEL: wrangler giris/hesap istedi:\n" + log[-600:], 2)
-            try:
-                get(HOST, port, "/")
-                break
-            except OSError:
-                if time.time() > deadline:
-                    fail("ENGEL: wrangler zamaninda hazir olmadi:\n" + log[-600:], 2)
-                time.sleep(2)
-
-        def record(path, kind, expect, got, live_side=False):
-            results["checks"] += 1
-            if expect == got:
-                return
-            item = {"yol": path, "tur": kind, "beklenen": expect, "gelen": got}
-            if live_side:
-                results["bilgi"].append(item)
-            elif (path, kind) in IZIN:
-                item["gerekce"] = IZIN[(path, kind)]
-                results["fark"].append(item)
-            else:
-                results["hata"].append(item)
-
-        def measure(host, p, tls, live_side):
-            specs = [("/", 200), ("/index.html", 200), ("/robots.txt", 200), ("/sitemap.xml", 200),
-                     ("/lifeos", 302), ("/yok-boyle-bir-yol", 404)]
-            for path, status in specs:
-                r = get(host, p, path, tls)
-                record(path, "durum", status, r["status"], live_side)
-                want = expected_headers(rules, path)
-                for name, value in want.items():
-                    record(path, f"baslik:{name}", value, r["headers"].get(name.lower()), live_side)
-                if path == "/index.html" and r["status"] == 307 and not live_side:
-                    record(path, "yonlendirme-Location", "/", r["headers"].get("location"))
-                if status == 302:
-                    record(path, "Location", "/#lifeos", r["headers"].get("location"), live_side)
-
-        measure(HOST, port, False, False)
-
-        # Yanit kodu matrisi
-        matrix = root / ".github/ci/url-matrix-contract.py"
-        redirects = [l.split() for l in (root / "_redirects").read_text().splitlines() if l.strip()]
-        assert len(redirects) == 16
-        if matrix.exists():
-            r = subprocess.run([sys.executable, str(matrix)], env=dict(env, BASE_URL=f"http://{HOST}:{port}"),
-                               capture_output=True, text=True, cwd=root)
-            results["checks"] += 1
-            results["urlMatrix"] = "url-matrix-contract.py"
-            if r.returncode != 0:
-                results["hata"].append({"yol": "*", "tur": "url-matrix-contract", "gelen": (r.stdout + r.stderr)[-400:]})
-        else:
-            results["urlMatrix"] = "_redirects turetimi"
-            for src, dst, status in redirects:
-                r = get(HOST, port, src)
-                record(src, "durum", int(status), r["status"])
-                record(src, "Location", dst, r["headers"].get("location"))
-            for path in ("/burunfarki", "/burunfark", "/bf", "/uydurma-yol-1234"):
-                r = get(HOST, port, path)
-                record(path, "durum", 404, r["status"])
-                record(path, "Location", None, r["headers"].get("location"))
-
-        # Paket disi dosyalar
-        for path in ("/README.md", "/netlify.toml", "/.github/ci/static-contract.py", "/.git/HEAD"):
-            r = get(HOST, port, path)
-            record(path, "durum", 404, r["status"])
-            record(path, "Location", None, r["headers"].get("location"))
-
-        if live:
-            try:
-                measure(LIVE_HOST, 443, True, True)
-                results["canli"] = "okundu"
-            except OSError as e:
-                results["canli"] = f"okunamadi: {e}"
+        conn.request(method, path, headers={"User-Agent": "yulalab-parity/2", **({"Host": name} if name else {}), **(extra or {})})
+        r = conn.getresponse()
+        body, headers = r.read(), {}
+        for key, value in r.getheaders():
+            key = key.lower()
+            headers[key] = f"{headers[key]} | {value}" if key in headers else value
+        return r.status, headers, body
+    except (OSError, http.client.HTTPException) as problem:
+        raise NoAnswer(f"{method} {path}: {problem!r}") from problem
     finally:
-        try:
-            os.killpg(proc.pid, signal.SIGTERM)
-            proc.wait(timeout=20)
-        except Exception:
+        conn.close()
+
+
+def compare(base, name=None, token=None):
+    """Differences as (kind, method + path, wanted, got). `name` = the host name the Worker is asked for."""
+    diffs, security = [], security_headers()
+    host = name or urlsplit(base).hostname
+    robots = workers_stage.NOINDEX if host.endswith(".workers.dev") else None
+    rows = expectations()
+    allowed = NEUTRAL | set(security) | (set() if token else EDGE)
+
+    def common(where, headers):
+        if token and headers.pop(RUN, None) != token:
+            raise CannotRun(f"{where}: answered by something else than this run's Worker")
+        for key, value in security.items():
+            if headers.get(key) != value:
+                diffs.append(("header", f"{where} {key}", value, headers.get(key)))
+        if headers.get("x-robots-tag") != robots:
+            diffs.append(("robots", where, robots, headers.get("x-robots-tag")))
+        for key in sorted(set(headers) - allowed):
+            diffs.append(("extra-header", f"{where} {key}", None, headers[key]))
+
+    for method, path, status, target, file in rows:
+        where = f"{method} {path}"
+        got, headers, body = ask(base, method, path, name)
+        if got != status:
+            diffs.append(("status", where, status, got))
+        location = headers.get("location")
+        if target is None:
+            if location is not None:
+                diffs.append(("location", where, None, location))
+        else:
+            own = f"https://{host}"
+            to = urlsplit(urljoin(own + path, location or "missing:"))
+            if (f"{to.scheme}://{to.netloc}", to.path, to.query, to.fragment) != (own, "/", *target):
+                diffs.append(("location", where, f"/?{target[0]}#{target[1]}", location))
+            if headers.get("cache-control") not in (None, CACHE):
+                diffs.append(("header", f"{where} cache-control", CACHE, headers["cache-control"]))
+            if "content-type" in headers:
+                diffs.append(("type", where, None, headers["content-type"]))
+        common(where, headers)
+        if file:
+            if (headers.get("content-type") or "").lower() != TYPES[file]:
+                diffs.append(("type", where, TYPES[file], headers.get("content-type")))
+            if headers.get("cache-control") != CACHE:
+                diffs.append(("header", f"{where} cache-control", CACHE, headers.get("cache-control")))
+            if method == "GET" and body != (root / file).read_bytes():
+                diffs.append(("content", where, f"bytes of {file}", f"{len(body)} other bytes"))
+    for path, (status, location, file) in WORKERS_ONLY.items():
+        got, headers, body = ask(base, "GET", path, name)
+        if got != status:
+            diffs.append(("status", f"GET {path}", status, got))
+        if headers.get("location") != location:
+            diffs.append(("location", f"GET {path}", location, headers.get("location")))
+        common(f"GET {path}", headers)
+        if file and body != (root / file).read_bytes():
+            diffs.append(("content", f"GET {path}", f"bytes of {file}", f"{len(body)} other bytes"))
+    etag = ask(base, "GET", "/", name)[1].get("etag")
+    got, headers, _ = ask(base, "GET", "/", name, {"If-None-Match": etag or '"none"'})
+    if got != 304:
+        diffs.append(("status", "GET / (known etag)", 304, got))
+    common("GET / (known etag)", headers)
+    return diffs, len(rows) + len(WORKERS_ONLY) + 1
+
+
+def clean_env(tmp):
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLOUDFLARE_", "CF_", "WRANGLER_"))}
+    return dict(env, CI="1", NO_COLOR="1", WRANGLER_SEND_METRICS="false", CLOUDFLARE_CF_FETCH_ENABLED="false",
+                XDG_CONFIG_HOME=str(tmp / "xdg"), WRANGLER_LOG_PATH=str(tmp / "logs"))
+
+
+def wrangler_bin():
+    found = Path(os.environ.get("WRANGLER_BIN") or root / ".github/cloudflare/node_modules/.bin/wrangler").absolute()
+    if not found.exists():
+        raise CannotRun("wrangler is missing: run `npm ci --ignore-scripts` in .github/cloudflare, or set WRANGLER_BIN")
+    pinned = json.loads((root / ".github/cloudflare/package.json").read_text())["devDependencies"]["wrangler"]
+    with tempfile.TemporaryDirectory() as tmp:
+        got = subprocess.run([str(found), "--version"], capture_output=True, text=True, env=clean_env(Path(tmp)), check=True).stdout
+    if pinned not in got.split():
+        raise CannotRun(f"wrangler {pinned} is pinned, found: {got.strip()}")
+    return str(found)
+
+
+def free_ports():
+    with socket.socket() as a, socket.socket() as b:
+        a.bind(("127.0.0.1", 0))
+        b.bind(("127.0.0.1", 0))
+        return a.getsockname()[1], b.getsockname()[1]
+
+
+def on_worker(binary, change=None):
+    """Stage, optionally break the package or config, start a local Worker, compare under both host names."""
+    tmp = Path(tempfile.mkdtemp(prefix="links-workers-parity-"))
+    proc = None
+    try:
+        package, cfg = tmp / "stage", workers_stage.load_config()
+        workers_stage.stage(package)
+        if change:
+            change(package, cfg)
+        diffs, token = package_diffs(package), secrets.token_hex(8)
+        headers_file = package / "_headers"
+        headers_file.write_text(headers_file.read_text(encoding="utf-8") + f"\n/*\n  {RUN}: {token}\n", encoding="utf-8")
+        config = tmp / "wrangler.json"
+        config.write_text(json.dumps(cfg))
+        port, inspector = free_ports()
+        log = tmp / "wrangler.log"
+        with log.open("w") as out:
+            proc = subprocess.Popen([binary, "dev", "--config", str(config), "--assets", str(package), "--ip", "127.0.0.1",
+                                     "--port", str(port), "--inspector-port", str(inspector), "--persist-to", str(tmp / "state")],
+                                    cwd=tmp, env=clean_env(tmp), stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        base, deadline = f"http://127.0.0.1:{port}", time.time() + 120
+        while True:
+            if proc.poll() is not None or time.time() > deadline:
+                raise CannotRun("the local Worker did not start:\n" + log.read_text()[-1500:])
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except Exception:
-                pass
-        logf.close()
+                ask(base, "GET", "/")
+                break
+            except NoAnswer:
+                time.sleep(0.3)
+        checks = 0
+        for name in (LIVE_NAME, PREVIEW_NAME):
+            found, count = compare(base, name, token)
+            diffs += [(kind, f"[{name}] {where}", want, got) for kind, where, want, got in found]
+            checks += count
+        return diffs, checks
+    finally:
+        if proc:
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                try:
+                    os.killpg(proc.pid, sig)
+                    proc.wait(timeout=15)
+                    break
+                except ProcessLookupError:
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
         shutil.rmtree(tmp, ignore_errors=True)
 
-    summary = {"status": "PASS" if not results["hata"] else "FAIL", "wrangler": WRANGLER_VERSION,
-               "port": port, "stagedFiles": staged, "html_handling": json.loads(
-                   "\n".join(l for l in CONFIG.read_text().splitlines() if not l.strip().startswith("//")))["assets"]["html_handling"],
-               **results}
-    print(json.dumps(summary, indent=2, ensure_ascii=False))
-    sys.exit(0 if not results["hata"] else 1)
+
+def edit(name, old, new):
+    def change(package, _cfg):
+        text = (package / name).read_text(encoding="utf-8")
+        assert old in text, f"break does not apply: {old!r} not in {name}"
+        (package / name).write_text(text.replace(old, new, 1), encoding="utf-8")
+    return change
+
+
+def append(name, text):
+    def change(package, _cfg):
+        with (package / name).open("a", encoding="utf-8") as f:
+            f.write(text)
+    return change
+
+
+def not_found(value):
+    return lambda _package, cfg: cfg["assets"].update(not_found_handling=value)
+
+
+# (what is broken, how, the kind and the address that must go red)
+BREAKS = [
+    ("a short link is missing", edit("_redirects", "/lo /#lifeos 302\n", ""), "status", "GET /lo"),
+    ("the trailing-slash form is missing", edit("_redirects", "/lo/ /#lifeos 302\n", ""), "status", "GET /lo/"),
+    ("301 instead of 302", edit("_redirects", "/lo /#lifeos 302", "/lo /#lifeos 301"), "status", "GET /lo"),
+    ("a removed link answers again", append("_redirects", "/bf / 302\n"), "status", "GET /bf"),
+    ("unknown addresses get a page with 200", not_found("single-page-application"), "status", "GET /bf"),
+    ("a file outside the package is served", append("README.md", "x"), "status", "GET /README.md"),
+    ("/index.html moves away", edit("_redirects", "/index.html / 200\n", ""), "status", "GET /index.html"),
+    ("a rule to another host is added", append("_redirects", "/old https://example.com/ 302\n"), "package", "_redirects"),
+    ("a file is added", append("secret.txt", "x"), "package", "files"),
+    ("a short link is cached for a year", append("_headers", "\n/lo\n  Cache-Control: public, max-age=31536000, immutable\n"),
+     "header", "GET /lo cache-control"),
+    ("visitor reports go to another host", append("_headers", "\n/robots.txt\n  Report-To: {}\n"),
+     "extra-header", "GET /robots.txt report-to"),
+    ("wrong target", edit("_redirects", "/lifeos /#lifeos", "/lifeos /#gravita"), "location", "GET /lifeos"),
+    ("target on another host", edit("_redirects", "/lifeos /#lifeos", "/lifeos https://example.com/#lifeos"),
+     "location", "GET /lifeos"),
+    ("a security header is missing", edit("_headers", "  X-Frame-Options: DENY\n", ""), "header", "GET / x-frame-options"),
+    ("the CSP is looser", edit("_headers", "frame-src 'none'", "frame-src *"), "header", "GET /bf content-security-policy"),
+    ("another cache rule", append("_headers", "\n/robots.txt\n  ! Cache-Control\n  Cache-Control: public, max-age=3600\n"),
+     "header", "GET /robots.txt cache-control"),
+    ("the preview can be indexed", edit("_headers", "X-Robots-Tag: noindex, nofollow", "X-Robots-Tag: all"),
+     "robots", f"[{PREVIEW_NAME}] GET /"),
+    ("the live name cannot be indexed", edit("_headers", "https://:worker.:account.workers.dev/*", "https://:any.yulalab.com/*"),
+     "robots", f"[{LIVE_NAME}] GET /"),
+    ("another content type", append("_headers", "\n/robots.txt\n  ! Content-Type\n  Content-Type: text/html\n"),
+     "type", "GET /robots.txt"),
+    ("one byte more", append("index.html", "\n"), "content", "GET /"),
+    ("no 404 page", not_found("none"), "content", "GET /bf"),
+    ("an unexpected header", edit("_headers", "/*\n", "/*\n  Access-Control-Allow-Origin: *\n"),
+     "extra-header", "GET / access-control-allow-origin"),
+]
+
+
+def self_test(binary):
+    if not __debug__:
+        raise CannotRun("the self-test needs assertions (no python -O)")
+    good = workers_stage.load_config()
+    for extra in ({"main": "x.js"}, {"account_id": "0"}, {"routes": ["links.yulalab.com/*"]}, {"vars": {}},
+                  {"name": "yulalab-links"}, {"preview_urls": True}):
+        try:
+            workers_stage.check_config({**good, **extra})
+        except SystemExit:
+            continue
+        raise AssertionError(f"config with {extra} must be refused")
+    clean, checks = on_worker(binary)
+    override = dict(os.environ, WRANGLER_CI_OVERRIDE_NAME="yulalab-links")
+    refused = subprocess.run(["sh", str(root / ".github/cloudflare/preview.sh"), "--dry-run"], env=override, capture_output=True, text=True)
+    assert refused.returncode == 2 and "yulalab-links-preview" in refused.stderr, "preview.sh must refuse another Worker name"
+    assert not clean, f"the unbroken package must be green: {clean[:3]}"
+    assert {b[2] for b in BREAKS} == {"package", "status", "location", "header", "robots", "type", "content", "extra-header"}
+    with ThreadPoolExecutor(3) as pool:
+        results = list(pool.map(lambda b: on_worker(binary, b[1])[0], BREAKS))
+    missed = []
+    for (what, _change, kind, where), diffs in zip(BREAKS, results):
+        hit = any(k == kind and where in (w, w.split("] ", 1)[-1]) for k, w, _, _ in diffs)
+        print(f"{'red as it must' if hit else 'MISSED'}: {what} -> {kind} at {where} ({len(diffs)} differences)")
+        if not hit:
+            missed.append(what)
+    assert not missed, f"not noticed: {missed}"
+    print(f"workers-preview-parity self-test: PASS ({len(BREAKS)} breaks red, unbroken package green, {checks} answers)")
+
+
+def main(argv):
+    if argv[:1] == ["--base"] and len(argv) == 2:
+        parts = urlsplit(argv[1])
+        if parts.scheme != "https" or not (parts.hostname or "").endswith(".workers.dev") or parts.path not in ("", "/"):
+            raise CannotRun("--base must be https://<preview>.workers.dev")
+        source = argv[1]
+        diffs, checks = compare(source)
+    elif argv == ["--self-test"]:
+        self_test(wrangler_bin())
+        return 0
+    elif not argv:
+        source = "local Worker"
+        diffs, checks = on_worker(wrangler_bin())
+    else:
+        raise CannotRun(__doc__)
+    for kind, where, want, got in diffs:
+        print(f"DIFFERENT {kind}: {where}: want {want!r}, got {got!r}")
+    print(f"workers-preview-parity: {'FAIL' if diffs else 'PASS'} ({source}; {checks} answers, {len(diffs)} differences)")
+    return 1 if diffs else 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except CannotRun as problem:
+        print(f"CANNOT RUN: {problem}", file=sys.stderr)
+        sys.exit(2)
