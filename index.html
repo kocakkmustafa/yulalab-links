@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-klYB6dsYwBQV3QcltJyDSHUkJlw9mHeTr+w11FA+X6w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-vaQf+N5vDJ/+QohO89JAMQGPegyQSTNcX6ULdODSyqI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -2272,7 +2272,9 @@ function brandHTML(brandKey){
 }
 
 // ─── ROUTING ─────────────────────────────────────────────────────────
-const HASH_MAP = {
+// Null prototype: an unknown fragment such as #constructor or #__proto__ must miss the lookup
+// and land on the hub, never on an inherited Object member (YL-023).
+const HASH_MAP = Object.assign(Object.create(null), {
   '': 'holding',
   'holding':'holding', 'yulalab':'holding',
   'braavolabs':'bl', 'bl':'bl',
@@ -2282,7 +2284,7 @@ const HASH_MAP = {
   'gravita':'gravita', 'gr':'gravita',
   'ostinato':'ostinato', 'os':'ostinato',
   'choreia':'choreia', 'ch':'choreia',
-};
+});
 const REVERSE_MAP = {
   'holding':'',
   'bl':'braavolabs',
@@ -2479,8 +2481,8 @@ window.go = navigate;
   // Hash keys are this file's own shorthand; the event contract speaks
   // registry slugs. Mapping here (rather than renaming the routes) keeps
   // existing short links working.
-  var SLUG = { lo:'lifeos', bl:'braavolabs', lissom:'lissom',
-               jablab:'jablab', gravita:'gravita', ostinato:'ostinato', choreia:'choreia' };
+  var SLUG = Object.assign(Object.create(null), { lo:'lifeos', bl:'braavolabs', lissom:'lissom',
+               jablab:'jablab', gravita:'gravita', ostinato:'ostinato', choreia:'choreia' });
   var UTM_OK = /^[A-Za-z0-9_\-.]{1,64}$/;
   var SESSION_KEY = 'yula.session', UTM_KEY = 'yula.utm';
 
