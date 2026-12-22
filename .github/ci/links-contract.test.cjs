@@ -72,9 +72,9 @@ for (const hash of hashes) {
     assert.equal(b.location.origin, ORIGIN);
     assert.equal(b.location.pathname, '/');
     assert.ok(b.writes.length === 0 || b.writes.every(w => !/^(?:[a-z]+:)?\/\//i.test(w)), 'no absolute history target');
-    for (const target of ['#unknown', '#constructor', '#BF', '#lifeos']) {
+    for (const [target, page] of [['#unknown', 'pg-holding'], ['#constructor', 'pg-holding'], ['#BF', 'pg-holding'], ['#lifeos', 'pg-lo'], ['#OS', 'pg-ostinato']]) {
       b.setHash(target);
-      assert.equal(b.active().length, 1, `${target}: a page stays visible`);
+      assert.deepEqual(b.active(), [page], `${target}: the expected page, and only it, stays visible`);
     }
   });
 }
@@ -115,7 +115,7 @@ test('every short-link target resolves to its own product page, and variants nev
     assert.deepEqual(b.active(), [PAGE[source.slice(1)]], source);
     for (const variant of [source.toUpperCase(), source + '/', source + '//', '/' + source, source + '/x', source + '%2F', source.replace('/', '/%2e%2e/'),
       source + '?next=//evil.example', '//' + source.slice(1), source + '.html', source + '%00']) {
-      assert.ok(!Object.hasOwn(rules, variant), `${variant} must not be a rule (falls to the host 404)`);
+      assert.ok(!Object.hasOwn(rules, variant), `${variant} is not a literal rule (what the host does with such a variant is a live read, not proven here)`);
     }
   }
   for (const gone of ['/burunfarki', '/burunfark', '/bf']) assert.ok(!Object.hasOwn(rules, gone));
@@ -169,6 +169,16 @@ test('every product x platform: the rendered store link equals the verified regi
   assert.deepEqual(renderedStores(b.hub), want);
   const shown = hrefs(b.app.innerHTML).filter(h => STORE.test(h));
   assert.ok(shown.length > 0 && shown.every(h => Object.values(want).includes(h)), 'no store link beyond the registry');
+  for (const p of registry.products) { // each link sits on its own product page, and every verified link is present there
+    const own = PLATFORMS.map(k => want[`${p.slug}/${k}`]).filter(Boolean);
+    assert.deepEqual(hrefs(b.pages.get(PAGE[p.slug]).html).filter(h => STORE.test(h)).sort(), [...new Set(own)].sort(), `${p.slug}: store links on its page`);
+  }
+});
+
+test('a valid network answer is accepted (state network) and renders the same verified store links', async () => {
+  const b = boot(); b.response(clone()); await flush();
+  assert.equal(b.hub.state, 'network');
+  assert.deepEqual(renderedStores(b.hub), expectedStores(registry, '2026-12-11'));
 });
 
 test('research products and a lifeos android "coming-soon" never show a store link', () => {
@@ -202,6 +212,7 @@ test('for each surface: status, url and date mutations remove exactly that butto
       ['no url', s => { s.url = ''; s.status = 'coming-soon'; }], ['verified in the future', s => { s.verifiedAt = '2027-01-01'; }]]) {
       const data = clone(); mutate(data.products.find(p => p.slug === slug).surfaces.find(s => s.kind === kind));
       const b = boot(); b.response(data); await flush();
+      assert.equal(b.hub.state === 'network', label !== 'verified in the future', `${label}: accepted answers must reach the network path`);
       if (b.hub.state !== 'network') { assert.deepEqual(renderedStores(b.hub), base, `${label}: refused answer keeps the snapshot`); continue; }
       const got = renderedStores(b.hub);
       assert.equal(got[`${slug}/${kind}`], null, `${slug}/${kind} ${label}`);
