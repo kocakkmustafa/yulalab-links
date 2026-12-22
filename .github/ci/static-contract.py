@@ -51,11 +51,11 @@ assert '<title>Yula Lab — Bağlantılar</title>' in html_text
 
 external_hrefs = {href for _, href, _ in parser.hrefs if href.startswith('https://')}
 for slug in slugs:
-    assert f'https://yulalab.com/projects/{slug}' in external_hrefs
+    assert f'https://yulalab.com/tr/projects/{slug}' in external_hrefs
     assert f'/{slug}' in readme_text and f'#{slug}' in readme_text
     assert re.search(rf'^\s*{re.escape(slug)}\s*:', html_text, re.MULTILINE), f'missing presentation key: {slug}'
-assert 'href="https://yulalab.com/privacy"' in html_text
-assert 'href="https://yulalab.com"' in html_text
+assert 'href="https://yulalab.com/tr/privacy"' in html_text
+assert 'href="https://yulalab.com/tr"' in html_text
 
 for tag, href, attrs in parser.hrefs:
     if href.startswith('#'):

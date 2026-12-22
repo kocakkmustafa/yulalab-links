@@ -25,6 +25,9 @@ test('noscript output holds no time-relative content, so it stays correct after 
   const dates = noscript.match(/\d{4}-\d{2}-\d{2}/g) || [];
   assert.equal(dates.length, 14);
   assert.equal(new Set(dates).size, 1);
+  // It is the date of the registry copy, and that day has begun in Istanbul (YL-038).
+  assert.equal(dates[0], JSON.parse(fs.readFileSync(path.join(__dirname, 'portfolio-registry.json'), 'utf8')).asOf);
+  assert.ok(dates[0] <= siteDate(new Date()), dates[0]);
   assert.ok(!/\bnew Date|Date\.now/.test(noscript));
 });
 

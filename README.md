@@ -42,7 +42,10 @@ source registry SHA-256: 149393565495d878b5996ba8d9507740ac064e12d82dcdf974f21d8
 
 - CSP header ve eşdeğer meta policy; inline JavaScript SHA-256 ile sabittir.
 - `frame-src`, `object-src`, `base-uri`, `form-action` ve `frame-ancestors` fail-closed; yalnız canonical registry/event origin'i için `connect-src` açıktır.
-- Attribution varsayılan kapalıdır. Açıldığında UTM session sözleşmesi, `product_view`, `product_primary_cta` ve `store_outbound` event sınıflandırması korunur; ürün host allowlist'i güncel registry yüzeylerinden türetilir.
+- Ziyaret sayımı (`var ENABLED`) varsayılan kapalıdır; kapalıyken soru da bağlantı da görünmez. Sitedeki sayımla aynı sürümde ya da ondan sonra açılır.
+  - Açıkken saklanmış bir evet (`yula_count_visits=yes`, yulalab.com çerezi) olmadan hiçbir şey okunmaz, saklanmaz, gönderilmez; GPC ve Do Not Track hayır sayılır. Sayfa soruyu sorar, seçim yulalab.com'da yapılır ve oradan değiştirilir: 12 ay boyunca her tarayıcıda kalan çerezi yalnız sunucu yazabilir.
+  - Kurallar, etiket listesi ve 14 dildeki metinler sitenindir. Kopya `.github/ci/site-visit-rules.json` içindedir (kaynak commit yazılı); `locale-contract.test.cjs` sayfadakini onunla karşılaştırır. Sitede biri değişince ikisi birlikte yenilenir.
+- Sayım açıldığında UTM session sözleşmesi, `product_view`, `product_primary_cta` ve `store_outbound` event sınıflandırması korunur; ürün host allowlist'i güncel registry yüzeylerinden türetilir.
 - JavaScript kapalıyken güvenli Yula Lab ürün sayfaları, snapshot tarihi ve hash görünür. Offline/fetch-failure durumunda aynı deterministic renderer fallback snapshot'ını kullanır.
 - `prefers-reduced-motion`, 320 px tek-sütun davranışı, görünür focus ve ana içerik landmark'ı desteklenir.
 

@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-OGpsP+aiakWxfYWcZS3u25TUYfKFJc1/eDkElKbdP0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-nJ3VGEORJHik5202JHaRr4fABzwbkpT7zk11dhr+yGw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -298,6 +298,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #0A0A0A;outline-offset:3p
 }
 .sb-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;opacity:.7}
 .sb-foot a:hover{opacity:1}
+.sb-ask{display:none;padding:20px 24px;border-top:1.5px solid var(--ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+html[data-visit-question] .sb-ask{display:block}
+.sb-ask p{margin:8px 0 0}
+.sb-ask a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
 /* Brand page extras */
 .sb-back{
@@ -442,13 +446,13 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid curr
 <noscript>
 <style>main#app{display:none}</style>
 <section class="noscript-links" aria-labelledby="noscript-title"><h1 id="noscript-title" dir="ltr">YULA / LAB.</h1>
-<details class="noscript-language" lang="tr" dir="ltr" open><summary>Türkçe</summary><p>JavaScript kapalı — JavaScript olmadan ürün dizini yenilenemez. Aşağıdan dilinizi seçin; güncel ürün ve mağaza bilgisi için ürün sayfasını açın.</p><ul><li><a href="https://yulalab.com/projects/braavolabs"><bdi dir="ltr">Braavolabs</bdi></a><span>Ürün bilgisi · Beta</span></li>
-<li><a href="https://yulalab.com/projects/lifeos"><bdi dir="ltr">LifeOS</bdi></a><span>Ürün bilgisi · Canlı</span></li>
-<li><a href="https://yulalab.com/projects/gravita"><bdi dir="ltr">Gravita</bdi></a><span>Ürün bilgisi · Araştırma</span></li>
-<li><a href="https://yulalab.com/projects/lissom"><bdi dir="ltr">Lissom</bdi></a><span>Ürün bilgisi · Araştırma</span></li>
-<li><a href="https://yulalab.com/projects/jablab"><bdi dir="ltr">JabLab</bdi></a><span>Ürün bilgisi · Araştırma</span></li>
-<li><a href="https://yulalab.com/projects/ostinato"><bdi dir="ltr">Ostinato</bdi></a><span>Ürün bilgisi · Canlı</span></li>
-<li><a href="https://yulalab.com/projects/choreia"><bdi dir="ltr">Choreia</bdi></a><span>Ürün bilgisi · Araştırma</span></li></ul><p>Kayıtlı dizinin doğrulama tarihi: <bdi dir="ltr">2026-12-22</bdi></p><p><a href="https://yulalab.com">Ana sayfa · Manifesto · Portföy</a> · <a href="mailto:support@yulalab.com">Destek</a> · <a href="https://yulalab.com/privacy">Gizlilik</a></p></details>
+<details class="noscript-language" lang="tr" dir="ltr" open><summary>Türkçe</summary><p>JavaScript kapalı — JavaScript olmadan ürün dizini yenilenemez. Aşağıdan dilinizi seçin; güncel ürün ve mağaza bilgisi için ürün sayfasını açın.</p><ul><li><a href="https://yulalab.com/tr/projects/braavolabs"><bdi dir="ltr">Braavolabs</bdi></a><span>Ürün bilgisi · Beta</span></li>
+<li><a href="https://yulalab.com/tr/projects/lifeos"><bdi dir="ltr">LifeOS</bdi></a><span>Ürün bilgisi · Canlı</span></li>
+<li><a href="https://yulalab.com/tr/projects/gravita"><bdi dir="ltr">Gravita</bdi></a><span>Ürün bilgisi · Araştırma</span></li>
+<li><a href="https://yulalab.com/tr/projects/lissom"><bdi dir="ltr">Lissom</bdi></a><span>Ürün bilgisi · Araştırma</span></li>
+<li><a href="https://yulalab.com/tr/projects/jablab"><bdi dir="ltr">JabLab</bdi></a><span>Ürün bilgisi · Araştırma</span></li>
+<li><a href="https://yulalab.com/tr/projects/ostinato"><bdi dir="ltr">Ostinato</bdi></a><span>Ürün bilgisi · Canlı</span></li>
+<li><a href="https://yulalab.com/tr/projects/choreia"><bdi dir="ltr">Choreia</bdi></a><span>Ürün bilgisi · Araştırma</span></li></ul><p>Kayıtlı dizinin doğrulama tarihi: <bdi dir="ltr">2026-12-22</bdi></p><p><a href="https://yulalab.com/tr">Ana sayfa · Manifesto · Portföy</a> · <a href="mailto:support@yulalab.com">Destek</a> · <a href="https://yulalab.com/tr/privacy">Gizlilik</a></p></details>
 <details class="noscript-language" lang="en" dir="ltr"><summary>English</summary><p>JavaScript is disabled — The product directory cannot be refreshed without JavaScript. Choose your language below; open each product page for current product and store information.</p><ul><li><a href="https://yulalab.com/en/projects/braavolabs"><bdi dir="ltr">Braavolabs</bdi></a><span>Product information · Beta</span></li>
 <li><a href="https://yulalab.com/en/projects/lifeos"><bdi dir="ltr">LifeOS</bdi></a><span>Product information · Live</span></li>
 <li><a href="https://yulalab.com/en/projects/gravita"><bdi dir="ltr">Gravita</bdi></a><span>Product information · Research</span></li>
@@ -1802,7 +1806,7 @@ window.addEventListener('storage',function(event){try{if(event.storageArea&&even
 applyAppearance(appearance,false);
 
 function t(key){ return L10N[locale].ui[key]; }
-function siteUrl(path){ return 'https://yulalab.com' + (locale === 'tr' ? '' : '/' + locale) + (path || ''); }
+function siteUrl(path){ return 'https://yulalab.com/' + locale + (path || ''); }
 function localeURL(){
   const url = new URL(window.location.href);
   url.searchParams.set('lang',locale);
@@ -1816,9 +1820,60 @@ function languageHTML(){
   return '<label class="sb-language"><span class="sb-sr-only">' + esc(t('chooseLanguage')) + '</span><select class="sb-lang" data-language aria-label="' + esc(t('chooseLanguage')) + '">'
     + SUPPORTED_LOCALES.map(function(code){ return '<option value="' + code + '" lang="' + code + '" dir="' + L10N[code].dir + '"' + (code === locale ? ' selected' : '') + '>' + esc(L10N[code].name) + '</option>'; }).join('') + '</select></label>' + appearanceHTML();
 }
+// ─── VISIT COUNT: THE VISITOR'S CHOICE (YL-034b) ──────────────────────
+// Off by default. It goes on in the same release as, or after, the visit count of yulalab.com.
+// While it is off there is no question, no link and no trace of either on any page.
+var ENABLED = false;
+// The rules and words are those of yulalab.com. Copies of its cookie name, campaign tags and texts:
+// .github/ci/locale-contract.test.cjs compares them with .github/ci/site-visit-rules.json (source commit named there).
+//
+// Nothing is read (except the choice itself), kept or sent without a stored yes. The choice is made on
+// yulalab.com and not here: only a cookie that a server sets lasts the promised 12 months in every browser,
+// and only there No and Yes stand side by side for this page and the site alike. This page asks and leads there.
+const VISIT_COOKIE = 'yula_count_visits';
+const VISIT_TAGS = {"source":["links","google","instagram","linkedin","tiktok","x","youtube"],"medium":["email","organic","qr","referral","social"],"campaign":[],"content":[]};
+const VISIT_TEXTS = {
+"tr":{"settings": "Ziyaret sayımı ve hız ölçümü", "titleVisits": "Ziyaretini sayabilir miyiz?", "visitsText": "Bazı sayfaların açılmasını, bazı bağlantılara tıklamaları ve bir iletişim ya da başvuru formunun doldurulmaya başlandığını veya gönderildiğini sayarız. Gizlilik konulu bir mesaj göndermek sayılmaz. Bunun için bu sekmede rastgele bir değer ve geldiğin bağlantıda varsa kampanya etiketleri tutulur; kopyalanan ya da yeniden açılan sekme bunları koruyabilir.", "intro": "Yalnız sen evet dersen yaparız. Seçimin 12 ay saklanır; her sayfanın altından istediğin zaman değiştirebilirsin."},
+"en":{"settings": "Visit count and speed measurement", "titleVisits": "May we count your visit?", "visitsText": "We count when some pages are opened, when some links are clicked, and when a contact or application form is started or sent. Sending a message about privacy is not counted. For this, a random value and, if the link you came with has them, its campaign tags are kept in this tab; a copied or reopened tab may keep them.", "intro": "We only do this if you say yes. Your choice is kept for 12 months, and you can change it at any time at the bottom of every page."},
+"es-419":{"settings": "Conteo de visitas y medición de velocidad", "titleVisits": "¿Podemos contar tu visita?", "visitsText": "Contamos cuándo se abren algunas páginas, cuándo se hace clic en algunos enlaces y cuándo se empieza a llenar o se envía un formulario de contacto o de solicitud. Enviar un mensaje sobre privacidad no se cuenta. Para ello se guardan en esta pestaña un valor aleatorio y, si el enlace por el que llegaste las tiene, sus etiquetas de campaña; una pestaña copiada o reabierta puede conservarlos.", "intro": "Solo lo hacemos si dices que sí. Tu elección se guarda durante 12 meses y puedes cambiarla en cualquier momento al final de cada página."},
+"pt-BR":{"settings": "Contagem de visitas e medição de velocidade", "titleVisits": "Podemos contar sua visita?", "visitsText": "Contamos quando algumas páginas são abertas, quando alguns links são clicados e quando um formulário de contato ou de inscrição começa a ser preenchido ou é enviado. Enviar uma mensagem sobre privacidade não é contado. Para isso, ficam guardados nesta aba um valor aleatório e, se o link pelo qual você chegou as tiver, as etiquetas de campanha dele; uma aba copiada ou reaberta pode mantê-los.", "intro": "Só fazemos isso se você disser sim. Sua escolha fica guardada por 12 meses e você pode mudá-la quando quiser no fim de cada página."},
+"de":{"settings": "Besuchszählung und Tempomessung", "titleVisits": "Dürfen wir Ihren Besuch zählen?", "visitsText": "Wir zählen, wenn einige Seiten geöffnet, einige Links angeklickt und ein Kontakt- oder Bewerbungsformular begonnen oder gesendet wird. Das Senden einer Nachricht zum Datenschutz wird nicht gezählt. Dafür werden in diesem Tab ein Zufallswert und, falls der Link, über den Sie gekommen sind, welche enthält, dessen Kampagnen-Kennzeichen gespeichert; ein kopierter oder wieder geöffneter Tab kann sie behalten.", "intro": "Das geschieht nur, wenn Sie Ja sagen. Ihre Wahl wird 12 Monate gespeichert; Sie können sie jederzeit am Ende jeder Seite ändern."},
+"fr":{"settings": "Comptage des visites et mesure de la vitesse", "titleVisits": "Pouvons-nous compter votre visite ?", "visitsText": "Nous comptons l’ouverture de certaines pages, les clics sur certains liens et le fait de commencer à remplir ou d’envoyer un formulaire de contact ou de candidature. L’envoi d’un message sur la confidentialité n’est pas compté. Pour cela, une valeur aléatoire et, si le lien par lequel vous êtes arrivé en contient, ses étiquettes de campagne sont conservées dans cet onglet ; un onglet copié ou rouvert peut les garder.", "intro": "Nous ne le faisons que si vous dites oui. Votre choix est conservé 12 mois et vous pouvez le modifier à tout moment en bas de chaque page."},
+"ja":{"settings": "訪問数の集計と速度の測定", "titleVisits": "訪問数を集計してもよろしいですか？", "visitsText": "一部のページが開かれたこと、一部のリンクがクリックされたこと、お問い合わせフォームや応募フォームの入力が始まったこと、または送信されたことを数えます。プライバシーに関するメッセージの送信は数えません。そのために、このタブにランダムな値と、アクセス元のリンクにキャンペーンタグが付いている場合はそのタグを保存します。複製したタブや開き直したタブには、これらが残ることがあります。", "intro": "「はい」を選んだ場合にのみ行います。選択は12か月間保存され、各ページの下部からいつでも変更できます。"},
+"ar":{"settings": "عدّ الزيارات وقياس السرعة", "titleVisits": "هل تسمح لنا بعدّ زيارتك؟", "visitsText": "نعدّ فتح بعض الصفحات والنقر على بعض الروابط والبدء في ملء نموذج تواصل أو تقديم أو إرساله. ولا يُحتسب إرسال رسالة عن الخصوصية. ولهذا الغرض تُحفظ في علامة التبويب هذه قيمة عشوائية، ووسوم الحملة إن وُجدت في الرابط الذي وصلت منه؛ وقد تحتفظ بها علامة تبويب منسوخة أو أُعيد فتحها.", "intro": "لا نفعل ذلك إلا إذا اخترت نعم. يُحفظ اختيارك لمدة 12 شهرًا، ويمكنك تغييره في أي وقت من أسفل كل صفحة."},
+"it":{"settings": "Conteggio delle visite e misurazione della velocità", "titleVisits": "Possiamo contare la tua visita?", "visitsText": "Contiamo quando alcune pagine vengono aperte, quando si fa clic su alcuni link e quando si inizia a compilare o si invia un modulo di contatto o di candidatura. L’invio di un messaggio sulla privacy non viene contato. Per farlo, in questa scheda vengono conservati un valore casuale e, se il link da cui arrivi li contiene, i suoi tag di campagna; una scheda copiata o riaperta può mantenerli.", "intro": "Lo facciamo solo se dici di sì. La tua scelta viene conservata per 12 mesi e puoi cambiarla in qualsiasi momento in fondo a ogni pagina."},
+"ko":{"settings": "방문 집계 및 속도 측정", "titleVisits": "방문을 집계해도 될까요?", "visitsText": "일부 페이지가 열린 것, 일부 링크가 클릭된 것, 문의 또는 지원 양식 작성이 시작되거나 전송된 것을 집계합니다. 개인정보 관련 메시지를 보내는 것은 집계되지 않습니다. 이를 위해 이 탭에 임의의 값과, 들어온 링크에 캠페인 태그가 있는 경우 그 태그가 저장되며, 복제하거나 다시 연 탭에는 이 정보가 남아 있을 수 있습니다.", "intro": "‘예’를 선택한 경우에만 진행합니다. 선택은 12개월 동안 저장되며, 모든 페이지 하단에서 언제든지 변경할 수 있습니다."},
+"id":{"settings": "Penghitungan kunjungan dan pengukuran kecepatan", "titleVisits": "Bolehkah kami menghitung kunjungan Anda?", "visitsText": "Kami menghitung saat beberapa halaman dibuka, saat beberapa tautan diklik, dan saat formulir kontak atau pendaftaran mulai diisi atau dikirim. Mengirim pesan tentang privasi tidak dihitung. Untuk itu, sebuah nilai acak dan, jika ada pada tautan asal Anda, tag kampanyenya disimpan di tab ini; tab yang disalin atau dibuka kembali dapat tetap menyimpannya.", "intro": "Kami hanya melakukannya jika Anda memilih ya. Pilihan Anda disimpan selama 12 bulan dan dapat diubah kapan saja di bagian bawah setiap halaman."},
+"pl":{"settings": "Liczenie wizyt i pomiar szybkości", "titleVisits": "Czy możemy policzyć Twoją wizytę?", "visitsText": "Liczymy otwarcia niektórych stron, kliknięcia niektórych linków oraz rozpoczęcie wypełniania lub wysłanie formularza kontaktowego albo zgłoszeniowego. Wysłanie wiadomości o prywatności nie jest liczone. W tym celu w tej karcie przechowywane są losowa wartość oraz znaczniki kampanii, jeśli zawiera je link, z którego korzystasz; skopiowana lub ponownie otwarta karta może je zachować.", "intro": "Robimy to tylko wtedy, gdy powiesz „tak”. Twój wybór przechowujemy przez 12 miesięcy i możesz go zmienić w każdej chwili na dole każdej strony."},
+"hi":{"settings": "विज़िट की गिनती और गति का मापन", "titleVisits": "क्या हम आपकी विज़िट गिन सकते हैं?", "visitsText": "हम गिनते हैं कि कुछ पेज कब खोले गए, कुछ लिंक पर कब क्लिक हुआ और संपर्क या आवेदन फ़ॉर्म भरना कब शुरू हुआ या वह कब भेजा गया। गोपनीयता के बारे में संदेश भेजना नहीं गिना जाता। इसके लिए इस टैब में एक रैंडम मान और, अगर आपके आने वाले लिंक में हों, तो उसके अभियान टैग रखे जाते हैं; कॉपी किए गए या फिर से खोले गए टैब में ये बने रह सकते हैं।", "intro": "हम ऐसा तभी करते हैं जब आप हाँ कहते हैं। आपका चुनाव 12 महीने तक सहेजा जाता है और आप इसे हर पेज के नीचे से कभी भी बदल सकते हैं।"},
+"zh-Hans":{"settings": "访问统计和速度测量", "titleVisits": "我们可以统计您的访问吗？", "visitsText": "我们统计部分页面的打开、部分链接的点击，以及联系表单或申请表单的开始填写和发送。发送有关隐私的消息不会被统计。为此，此标签页中会保存一个随机值；如果您点击进入的链接带有活动标签，也会保存这些标签。复制或重新打开的标签页可能会保留它们。", "intro": "只有在您选择“是”之后，我们才会这样做。您的选择会保存 12 个月，您可以随时在每个页面底部更改。"}
+};
+function visitAnswer(){
+  const values = String(document.cookie || '').split(';').map(function(part){ return part.trim(); })
+    .filter(function(part){ return part.indexOf(VISIT_COOKIE + '=') === 0; })
+    .map(function(part){ return part.slice(VISIT_COOKIE.length + 1); });
+  if(values.indexOf('no') !== -1) return 'no';
+  return values.indexOf('yes') !== -1 ? 'yes' : null;
+}
+function browserSignalsNo(){
+  return Boolean(navigator.globalPrivacyControl) || /^(?:1|yes)$/.test(String(navigator.doNotTrack || window.doNotTrack || ''));
+}
+function visitAllowed(){ return !browserSignalsNo() && visitAnswer() === 'yes'; }
+function visitChoiceLink(focus){
+  return '<a data-focus="' + focus + '" href="https://yulalab.com/api/events/opt-out?lang=' + locale + '" target="_blank" rel="noopener noreferrer">'
+    + esc(VISIT_TEXTS[locale].settings) + '</a>';
+}
+// Part of the page, not in front of it; the stylesheet shows it only while the question is open.
+function visitQuestionHTML(){
+  if(!ENABLED) return '';
+  const copy = VISIT_TEXTS[locale];
+  return '<div class="sb-ask"><strong>' + esc(copy.titleVisits) + '</strong><p>' + esc(copy.visitsText) + '</p><p>' + esc(copy.intro) + '</p><p>'
+    + visitChoiceLink('visit-question') + '</p></div>';
+}
 function footerLinksHTML(){
   return '<span><a href="mailto:support@yulalab.com">' + esc(t('support')) + '</a></span>'
-    + '<span><a href="' + siteUrl('/privacy') + '" target="_blank" rel="noopener noreferrer">' + esc(t('privacy')) + '</a></span>';
+    + '<span><a href="' + siteUrl('/privacy') + '" target="_blank" rel="noopener noreferrer">' + esc(t('privacy')) + '</a></span>'
+    + (ENABLED ? '<span>' + visitChoiceLink('visit-choice') + '</span>' : '');
 }
 function updateMetadata(){
   document.documentElement.lang = locale;
@@ -2185,6 +2240,7 @@ function holdingHTML(){
       }).join('')}
       </div>
     </div>
+    ${visitQuestionHTML()}
     <div class="sb-foot">
       <span dir="ltr">© 2026</span>
       <span dir="ltr">M. K. KOÇAK</span>
@@ -2265,6 +2321,7 @@ function brandHTML(brandKey){
       ${gridHTML(b)}
 
     </div>
+    ${visitQuestionHTML()}
     <div class="sb-foot" style="background:${b.color};color:#0A0A0A">
       <span dir="ltr">${esc(b.displayUrl.toUpperCase())}</span>
       <span><a data-nav="holding" data-focus="footer-home" href="#" style="color:inherit;opacity:1">Yula Lab</a></span>
@@ -2473,12 +2530,7 @@ window.go = navigate;
 // click. Every branch is wrapped, sendBeacon is feature-detected, and no
 // handler ever calls preventDefault on an outbound link.
 (function(){
-  // Off by default, mirroring the main site's NEXT_PUBLIC_ATTRIBUTION_ENABLED.
-  // No attribution database is provisioned yet, so /api/events answers 503
-  // for every post; sending beacons at it would be a guaranteed-failing
-  // request on every outbound click. Flip to true in the same change that
-  // provisions storage, so the two surfaces switch on together.
-  var ENABLED = false;
+  if(!ENABLED) return;
   var ENDPOINT = 'https://yulalab.com/api/events';
   // Hash keys are this file's own shorthand; the event contract speaks
   // registry slugs. Mapping here (rather than renaming the routes) keeps
@@ -2495,6 +2547,8 @@ window.go = navigate;
       return Array.prototype.map.call(b, function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
     } catch(e){ return null; }
   }
+  // One value per page load when the tab keeps nothing: its events still belong to one visit.
+  var unstored = null;
   function session(){
     try {
       var v = sessionStorage.getItem(SESSION_KEY);
@@ -2502,20 +2556,31 @@ window.go = navigate;
       var t = token();
       if(t) sessionStorage.setItem(SESSION_KEY, t);
       return t;
-    } catch(e){ return token(); }
+    } catch(e){ return unstored || (unstored = token()); }
+  }
+  // A link from outside can carry anything, also a name. A tag that is not on the list becomes "other"
+  // before it is kept, and again when it is read back.
+  function knownTags(raw){
+    var out = {};
+    Object.keys(VISIT_TAGS).forEach(function(field){
+      var v = raw[field];
+      if(typeof v === 'string' && UTM_OK.test(v)) out[field] = VISIT_TAGS[field].indexOf(v) !== -1 ? v : 'other';
+    });
+    return out;
   }
   function utm(){
     try {
-      var q = new URLSearchParams(window.location.search), out = {}, found = false;
-      [['utm_source','source'],['utm_medium','medium'],['utm_campaign','campaign'],['utm_content','content']]
-        .forEach(function(pair){
-          var v = q.get(pair[0]);
-          if(v && UTM_OK.test(v)){ out[pair[1]] = v; found = true; }
-        });
-      if(found){ sessionStorage.setItem(UTM_KEY, JSON.stringify(out)); return out; }
-      var stored = sessionStorage.getItem(UTM_KEY);
-      return stored ? JSON.parse(stored) : {};
+      var q = new URLSearchParams(window.location.search), raw = {};
+      Object.keys(VISIT_TAGS).forEach(function(field){ raw[field] = q.get('utm_' + field); });
+      var out = knownTags(raw);
+      if(Object.keys(out).length){ sessionStorage.setItem(UTM_KEY, JSON.stringify(out)); return out; }
+      return knownTags(JSON.parse(sessionStorage.getItem(UTM_KEY)) || {});
     } catch(e){ return {}; }
+  }
+  // Without a yes, or after it was taken back, the tab keeps nothing of the visit.
+  function forget(){
+    unstored = null;
+    try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(UTM_KEY); } catch(e){ /* nothing kept */ }
   }
   function slugForKey(key){ return SLUG[key] || undefined; }
   function currentSlug(){
@@ -2531,31 +2596,21 @@ window.go = navigate;
     return slug ? '/links/' + slug : '/links';
   }
 
-  function send(body){
-    try {
-      var json = JSON.stringify(body);
-      // text/plain keeps this a CORS-simple request: no preflight, and the
-      // response is ignored anyway. The route reads the raw body, so the
-      // declared type is irrelevant to parsing.
-      if(navigator && typeof navigator.sendBeacon === 'function'){
-        navigator.sendBeacon(ENDPOINT, new Blob([json], {type:'text/plain'}));
-        return;
-      }
-      if(typeof fetch === 'function'){
-        fetch(ENDPOINT, {method:'POST', body:json, mode:'no-cors', keepalive:true}).catch(function(){});
-      }
-    } catch(e){ /* never surface an analytics failure to a visitor */ }
-  }
-
+  // False when nothing was sent, so that a view can still be counted after a yes on the same page.
   function track(event, extra){
-    if(!ENABLED) return;
+    // A page the browser opened in advance is no visit yet; a browser under test control is none.
+    if(document.prerendering || navigator.webdriver) return false;
+    if(!visitAllowed()){ forget(); return false; }
     var s = session();
-    if(!s) return;
+    if(!s) return false;
     var body = { v:1, event:event, locale:locale, page:currentPage(), session:s };
     var u = utm();
-    ['source','medium','campaign','content'].forEach(function(k){ if(u[k]) body[k] = u[k]; });
+    Object.keys(u).forEach(function(k){ body[k] = u[k]; });
     if(extra) Object.keys(extra).forEach(function(k){ if(extra[k] !== undefined) body[k] = extra[k]; });
-    send(body);
+    // Only sendBeacon: where it is missing or refuses, somebody switched it off, and no other way is tried.
+    // text/plain keeps this a CORS-simple request; the server reads the raw body.
+    return typeof navigator.sendBeacon === 'function'
+      && navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(body)], {type:'text/plain'}));
   }
 
   // Hosts the funnel actually asks about. A Discord invite or a Yeşilay
@@ -2630,12 +2685,34 @@ window.go = navigate;
       var slug = slugForKey(key);
       if(!slug){ lastView = null; return; }
       if(slug === lastView) return;
-      lastView = slug;
-      track('product_view', { product: slug });
+      lastView = track('product_view', { product: slug }) ? slug : null;
     } catch(err){ /* never break routing */ }
   };
-  window.addEventListener('popstate', function(){ window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding'); });
-  window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding');
+  function reportCurrentView(){ window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding'); }
+
+  // The question is open while there is no answer. A browser that asks not to be tracked, or keeps no cookies, is not asked.
+  function sync(){
+    try {
+      if(document.prerendering) return;
+      if(!visitAllowed()){ forget(); lastView = null; }
+      var root = document.documentElement;
+      if(!browserSignalsNo() && navigator.cookieEnabled && !visitAnswer()){ root.dataset.visitQuestion = 'open'; }
+      else if(root.dataset.visitQuestion){
+        var focused = document.activeElement, key = focused && focused.getAttribute && focused.getAttribute('data-focus');
+        delete root.dataset.visitQuestion;
+        // The link in the question is gone now; the same link in the footer takes the focus.
+        var same = key === 'visit-question' && document.querySelector('.page.active [data-focus="visit-choice"]');
+        if(same) same.focus({preventScroll:true});
+      }
+      reportCurrentView();
+    } catch(err){ /* never break the page */ }
+  }
+  window.addEventListener('popstate', reportCurrentView);
+  // Back from the page of the choice, or from any other tab: the answer may be a new one.
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') sync(); });
+  document.addEventListener('prerenderingchange', sync);
+  window.addEventListener('pageshow', function(event){ if(event.persisted) sync(); });
+  sync();
 })();
 })();
 </script>
