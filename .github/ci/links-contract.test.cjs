@@ -154,6 +154,14 @@ test('registry with a foreign or non-https store URL is refused as a whole (fail
 });
 
 /* ---------- 3. no fake store button ---------- */
+// The clock above follows the registry, so a wrong date in it must be caught here: no verification lasts longer than 60 days.
+test('every surface was verified by asOf, is still valid the day after, and lasts at most 60 days', () => {
+  for (const p of registry.products) for (const s of p.surfaces) {
+    assert.ok(s.verifiedAt <= TODAY && s.expiresAt > day(TODAY, 1), `${p.slug}/${s.kind}: ${s.verifiedAt} to ${s.expiresAt}`);
+    assert.ok(s.expiresAt <= day(s.verifiedAt, 60), `${p.slug}/${s.kind}: window longer than 60 days`);
+  }
+});
+
 const PLATFORMS = ['ios', 'android'];
 const expectedStores = (data, today) => {
   const out = {};

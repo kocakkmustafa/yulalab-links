@@ -8,8 +8,10 @@ What Netlify answers is derived from the shared files (_redirects, _headers, the
 .github/ci/url-matrix.json, never from the staged Workers copies, so a fault in workers_stage.py is
 seen too. Netlify's documented rules used here: a rule matches with and without a trailing slash,
 paths are case-sensitive, a 302 passes the query on, 404.html answers every unknown path with 404.
-It is a model of those rules; nothing here reads the live site.
-Kinds of difference: status, location, header, robots, type, content, extra-header.
+It is a model of those rules; nothing here reads the live site. Two things are decided for Workers alone:
+WORKERS_ONLY (forms Netlify does not document) and repository files outside the package, which must be 404
+here (netlify.toml publishes the repository root, so there a public file like README.md is reachable).
+Kinds of difference: package, status, location, header, robots, type, content, extra-header.
 wrangler: .github/cloudflare/node_modules (npm ci --ignore-scripts there) or WRANGLER_BIN; the version
 must be the one pinned in .github/cloudflare/package.json. Exit 0 same, 1 different, 2 could not run.
 """
@@ -19,6 +21,7 @@ from urllib.parse import urljoin, urlsplit
 import http.client
 import json
 import os
+import secrets
 import shutil
 import signal
 import socket
@@ -36,13 +39,32 @@ LIVE_NAME, PREVIEW_NAME = "links.yulalab.com", "yulalab-links-preview.example.wo
 CACHE = "public, max-age=0, must-revalidate"
 TYPES = {"index.html": "text/html; charset=utf-8", "404.html": "text/html; charset=utf-8",
          "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml"}
-# Transport and cache headers a host may add. Anything else (a cookie, CORS ...) is a difference.
-NEUTRAL = {"date", "etag", "content-length", "transfer-encoding", "connection", "keep-alive", "vary", "server", "age",
-           "accept-ranges", "last-modified", "content-encoding", "cf-cache-status", "cf-ray", "alt-svc", "nel", "report-to",
-           "server-timing", "location", "content-type", "cache-control", "x-robots-tag"}
+# Headers of the local Worker that are compared elsewhere or say nothing. Anything else (a cookie, CORS ...) is a
+# difference. Cloudflare's own edge adds EDGE; they are allowed only when a real preview is read.
+NEUTRAL = {"date", "etag", "content-length", "transfer-encoding", "connection", "keep-alive", "cf-cache-status",
+           "location", "content-type", "cache-control", "x-robots-tag"}
+EDGE = {"vary", "server", "age", "accept-ranges", "last-modified", "content-encoding", "cf-ray", "alt-svc", "nel",
+        "report-to", "server-timing"}
+# Forms that Netlify does not document. Pinned as Workers answers them: path -> (status, exact Location, file).
+# All stay on the same host; /404 is the 404 page asked for by its own name (it carries noindex).
+WORKERS_ONLY = {
+    "/404": (200, None, "404.html"),
+    "/404.html": (307, "/404", None),
+    "/404/": (307, "/404", None),
+    "/index": (307, "/", None),
+    "//lifeos": (307, "/lifeos", None),
+    "//bf": (307, "/bf", None),
+    "/%6cifeos": (307, "/lifeos", None),
+    "//example.com/lifeos": (307, "/example.com/lifeos", None),
+}
+RUN = "x-parity-run"  # every local answer must carry this run's token: proof that our own Worker answered
 
 
 class CannotRun(Exception):
+    pass
+
+
+class NoAnswer(CannotRun):
     pass
 
 
@@ -67,10 +89,13 @@ def expectations():
     for row in json.loads((root / ".github/ci/url-matrix.json").read_text(encoding="utf-8"))["rows"]:
         parts = urlsplit(row["path"])
         target = (parts.query, urlsplit(row["location"]).fragment) if row["status"] == 302 else None
+        if rules.get(parts.path) != row["location"]:
+            raise CannotRun(f"url-matrix.json and _redirects disagree about {row['path']}")
         rows[row["path"]] = (row["status"], target, {200: files.get(parts.path), 404: "404.html"}.get(row["status"]))
     for source, to in rules.items():
         fragment = urlsplit(to).fragment
-        for path, query in ((source, ""), (source + "/", ""), (source + "?lang=en", "lang=en"), (source + "/?lang=en", "lang=en")):
+        for path, query in ((source, ""), (source + "/", ""), (source + "?lang=en", "lang=en"), (source + "/?lang=en", "lang=en"),
+                            (source + "?lang=ar&utm_source=a%20b&u=//example.com", "lang=ar&utm_source=a%20b&u=//example.com")):
             rows[path] = (302, (query, fragment), None)
         rows[source.upper()] = (404, None, "404.html")
     for path, name in files.items():
@@ -85,6 +110,21 @@ def expectations():
     return out + [("HEAD", path, *rows[path]) for path in ("/", "/robots.txt", "/lifeos", "/bf")]
 
 
+def package_diffs(package):
+    """The staged package holds exactly the known files and rules, also those no request would find."""
+    diffs = []
+    want = {"404.html", "_headers", "_redirects", "index.html", "robots.txt", "sitemap.xml"}
+    got = {str(p.relative_to(package)) for p in package.rglob("*") if not p.is_dir()}
+    if got != want:
+        diffs.append(("package", "files", sorted(want), sorted(got)))
+    shared = [line.split() for line in (root / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip()]
+    rules = sorted(shared + [[s + "/", t, c] for s, t, c in shared] + [["/index.html", "/", "200"]])
+    staged = sorted(line.split() for line in (package / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip())
+    if staged != rules:
+        diffs.append(("package", "_redirects", [r for r in rules if r not in staged], [r for r in staged if r not in rules]))
+    return diffs
+
+
 def ask(base, method, path, name=None, extra=None):
     parts = urlsplit(base)
     cls = http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection
@@ -97,24 +137,29 @@ def ask(base, method, path, name=None, extra=None):
             key = key.lower()
             headers[key] = f"{headers[key]} | {value}" if key in headers else value
         return r.status, headers, body
+    except (OSError, http.client.HTTPException) as problem:
+        raise NoAnswer(f"{method} {path}: {problem!r}") from problem
     finally:
         conn.close()
 
 
-def compare(base, name=None):
+def compare(base, name=None, token=None):
     """Differences as (kind, method + path, wanted, got). `name` = the host name the Worker is asked for."""
     diffs, security = [], security_headers()
     host = name or urlsplit(base).hostname
     robots = workers_stage.NOINDEX if host.endswith(".workers.dev") else None
     rows = expectations()
+    allowed = NEUTRAL | set(security) | (set() if token else EDGE)
 
     def common(where, headers):
+        if token and headers.pop(RUN, None) != token:
+            raise CannotRun(f"{where}: answered by something else than this run's Worker")
         for key, value in security.items():
             if headers.get(key) != value:
                 diffs.append(("header", f"{where} {key}", value, headers.get(key)))
         if headers.get("x-robots-tag") != robots:
             diffs.append(("robots", where, robots, headers.get("x-robots-tag")))
-        for key in sorted(set(headers) - NEUTRAL - set(security)):
+        for key in sorted(set(headers) - allowed):
             diffs.append(("extra-header", f"{where} {key}", None, headers[key]))
 
     for method, path, status, target, file in rows:
@@ -131,6 +176,10 @@ def compare(base, name=None):
             to = urlsplit(urljoin(own + path, location or "missing:"))
             if (f"{to.scheme}://{to.netloc}", to.path, to.query, to.fragment) != (own, "/", *target):
                 diffs.append(("location", where, f"/?{target[0]}#{target[1]}", location))
+            if headers.get("cache-control") not in (None, CACHE):
+                diffs.append(("header", f"{where} cache-control", CACHE, headers["cache-control"]))
+            if "content-type" in headers:
+                diffs.append(("type", where, None, headers["content-type"]))
         common(where, headers)
         if file:
             if (headers.get("content-type") or "").lower() != TYPES[file]:
@@ -139,12 +188,21 @@ def compare(base, name=None):
                 diffs.append(("header", f"{where} cache-control", CACHE, headers.get("cache-control")))
             if method == "GET" and body != (root / file).read_bytes():
                 diffs.append(("content", where, f"bytes of {file}", f"{len(body)} other bytes"))
+    for path, (status, location, file) in WORKERS_ONLY.items():
+        got, headers, body = ask(base, "GET", path, name)
+        if got != status:
+            diffs.append(("status", f"GET {path}", status, got))
+        if headers.get("location") != location:
+            diffs.append(("location", f"GET {path}", location, headers.get("location")))
+        common(f"GET {path}", headers)
+        if file and body != (root / file).read_bytes():
+            diffs.append(("content", f"GET {path}", f"bytes of {file}", f"{len(body)} other bytes"))
     etag = ask(base, "GET", "/", name)[1].get("etag")
     got, headers, _ = ask(base, "GET", "/", name, {"If-None-Match": etag or '"none"'})
     if got != 304:
         diffs.append(("status", "GET / (known etag)", 304, got))
     common("GET / (known etag)", headers)
-    return diffs, len(rows) + 1
+    return diffs, len(rows) + len(WORKERS_ONLY) + 1
 
 
 def clean_env(tmp):
@@ -181,6 +239,9 @@ def on_worker(binary, change=None):
         workers_stage.stage(package)
         if change:
             change(package, cfg)
+        diffs, token = package_diffs(package), secrets.token_hex(8)
+        headers_file = package / "_headers"
+        headers_file.write_text(headers_file.read_text(encoding="utf-8") + f"\n/*\n  {RUN}: {token}\n", encoding="utf-8")
         config = tmp / "wrangler.json"
         config.write_text(json.dumps(cfg))
         port, inspector = free_ports()
@@ -196,11 +257,11 @@ def on_worker(binary, change=None):
             try:
                 ask(base, "GET", "/")
                 break
-            except OSError:
+            except NoAnswer:
                 time.sleep(0.3)
-        diffs, checks = [], 0
+        checks = 0
         for name in (LIVE_NAME, PREVIEW_NAME):
-            found, count = compare(base, name)
+            found, count = compare(base, name, token)
             diffs += [(kind, f"[{name}] {where}", want, got) for kind, where, want, got in found]
             checks += count
         return diffs, checks
@@ -246,6 +307,12 @@ BREAKS = [
     ("unknown addresses get a page with 200", not_found("single-page-application"), "status", "GET /bf"),
     ("a file outside the package is served", append("README.md", "x"), "status", "GET /README.md"),
     ("/index.html moves away", edit("_redirects", "/index.html / 200\n", ""), "status", "GET /index.html"),
+    ("a rule to another host is added", append("_redirects", "/old https://example.com/ 302\n"), "package", "_redirects"),
+    ("a file is added", append("secret.txt", "x"), "package", "files"),
+    ("a short link is cached for a year", append("_headers", "\n/lo\n  Cache-Control: public, max-age=31536000, immutable\n"),
+     "header", "GET /lo cache-control"),
+    ("visitor reports go to another host", append("_headers", "\n/robots.txt\n  Report-To: {}\n"),
+     "extra-header", "GET /robots.txt report-to"),
     ("wrong target", edit("_redirects", "/lifeos /#lifeos", "/lifeos /#gravita"), "location", "GET /lifeos"),
     ("target on another host", edit("_redirects", "/lifeos /#lifeos", "/lifeos https://example.com/#lifeos"),
      "location", "GET /lifeos"),
@@ -267,6 +334,8 @@ BREAKS = [
 
 
 def self_test(binary):
+    if not __debug__:
+        raise CannotRun("the self-test needs assertions (no python -O)")
     good = workers_stage.load_config()
     for extra in ({"main": "x.js"}, {"account_id": "0"}, {"routes": ["links.yulalab.com/*"]}, {"vars": {}},
                   {"name": "yulalab-links"}, {"preview_urls": True}):
@@ -276,13 +345,16 @@ def self_test(binary):
             continue
         raise AssertionError(f"config with {extra} must be refused")
     clean, checks = on_worker(binary)
+    override = dict(os.environ, WRANGLER_CI_OVERRIDE_NAME="yulalab-links")
+    refused = subprocess.run(["sh", str(root / ".github/cloudflare/preview.sh"), "--dry-run"], env=override, capture_output=True, text=True)
+    assert refused.returncode == 2 and "yulalab-links-preview" in refused.stderr, "preview.sh must refuse another Worker name"
     assert not clean, f"the unbroken package must be green: {clean[:3]}"
-    assert {b[2] for b in BREAKS} == {"status", "location", "header", "robots", "type", "content", "extra-header"}
+    assert {b[2] for b in BREAKS} == {"package", "status", "location", "header", "robots", "type", "content", "extra-header"}
     with ThreadPoolExecutor(3) as pool:
         results = list(pool.map(lambda b: on_worker(binary, b[1])[0], BREAKS))
     missed = []
     for (what, _change, kind, where), diffs in zip(BREAKS, results):
-        hit = any(k == kind and where in (w, w.split("] ", 1)[1]) for k, w, _, _ in diffs)
+        hit = any(k == kind and where in (w, w.split("] ", 1)[-1]) for k, w, _, _ in diffs)
         print(f"{'red as it must' if hit else 'MISSED'}: {what} -> {kind} at {where} ({len(diffs)} differences)")
         if not hit:
             missed.append(what)
@@ -293,8 +365,8 @@ def self_test(binary):
 def main(argv):
     if argv[:1] == ["--base"] and len(argv) == 2:
         parts = urlsplit(argv[1])
-        if parts.scheme != "https" or not parts.hostname or parts.path not in ("", "/"):
-            raise CannotRun("--base must be https://host")
+        if parts.scheme != "https" or not (parts.hostname or "").endswith(".workers.dev") or parts.path not in ("", "/"):
+            raise CannotRun("--base must be https://<preview>.workers.dev")
         source = argv[1]
         diffs, checks = compare(source)
     elif argv == ["--self-test"]:

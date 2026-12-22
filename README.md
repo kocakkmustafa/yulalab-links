@@ -99,7 +99,7 @@ python3 -m http.server 3300 --bind 127.0.0.1
 Aynı paket, Worker kodu olmadan statik varlık olarak sunulur. Yapılandırma `.github/cloudflare/wrangler.jsonc`: hesap, adres, bağlama ve Worker kodu içermez; `workers_stage.py` başka anahtarı reddeder.
 
 - `workers_stage.py` Netlify paketini sahneler ve yalnız kopyaya Workers'ın Netlify gibi yanıt vermesi için gereken kuralları ekler: kısa yolların `/` ile biten biçimi, `/index.html` için 200, `*.workers.dev` adlarına bağlı `X-Robots-Tag: noindex, nofollow`.
-- `workers-preview-parity.py` gerçek bir yerel Worker'da her adresin durum kodunu, hedefini, başlıklarını, türünü ve baytlarını Netlify kurallarının belgelere dayalı modeliyle karşılaştırır; `--self-test` her fark türünü bozup kırmızı olduğunu kanıtlar; `--base https://<ad>.workers.dev` aynı denetimi gerçek önizlemeye yapar. İki yerel denetim CI'da hesapsız koşar.
+- `workers-preview-parity.py` gerçek bir yerel Worker'da her adresin durum kodunu, hedefini, başlıklarını, türünü ve baytlarını Netlify kurallarının belgelere dayalı modeliyle karşılaştırır; `--self-test` her fark türünü bozup kırmızı olduğunu kanıtlar; `--base https://<ad>.workers.dev` aynı denetimi gerçek önizlemeye yapar. Paket dışındaki depo dosyaları Workers'ta 404'tür; Netlify depo kökünü yayımladığından orada bu dosyalar için aynı yanıt beklenmez. İki yerel denetim CI'da hesapsız koşar.
 - `preview.sh` tek dağıtım komutudur; `--dry-run` hesapsız paketler, hiçbir şey yüklemez.
 
 ```bash
