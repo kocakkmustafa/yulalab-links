@@ -11,12 +11,17 @@ const html = fs.readFileSync(path.join(repo, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match=>match[1]);
 const inline = scripts.find(script=>script.includes('const L10N = '));
 const appearanceBoot = scripts.find(script=>script!==inline);
+// The clock follows the vendored registry: the day it was generated for, the next day, and the day after everything in it expires.
+const registry = JSON.parse(fs.readFileSync(path.join(__dirname, 'portfolio-registry.json'), 'utf8'));
+const nextDay = date => new Date(Date.parse(date + 'T09:00:00Z') + 864e5).toISOString().slice(0, 10);
+const TODAY = registry.asOf, TOMORROW = nextDay(TODAY);
+const LAPSED = nextDay(registry.products.flatMap(p => [...p.surfaces, ...p.claims]).map(i => i.expiresAt).sort().at(-1));
 const locales = ['tr','en','es-419','pt-BR','de','fr','ja','ar','it','ko','id','pl','hi','zh-Hans'];
 const keys = ['holding','bl','lo','gravita','lissom','jablab','ostinato','choreia'];
 
 function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=false, blockedStorageRead=false,
   blockedStorageWrite=false, network='pending', enabled=false, search, hash='#lifeos', browserLanguages,
-  browserLanguage='tr', osDark=false, blockedHistory=false, clock='2026-12-11T09:00:00Z'} = {}){
+  browserLanguage='tr', osDark=false, blockedHistory=false, clock=TODAY+'T09:00:00Z'} = {}){
   const listeners = {}, windowListeners = {}, mediaListeners = [], requests = [], beacons = [], writes = [], historyEntries = [], historyWrites = [], scrolls = [];
   let location = new URL('https://links.yulalab.com/' + (search === undefined ? '?lang='+locale : search) + hash);
   let dark = osDark;
@@ -128,7 +133,7 @@ for(const locale of locales){
   });
 
   test(locale+': rejected registry keeps the localized saved directory and stale status once the embedded windows lapse',async()=>{
-    const b=boot({locale,network:'reject',clock:'2027-02-01T09:00:00Z'});await flush();
+    const b=boot({locale,network:'reject',clock:LAPSED+'T09:00:00Z'});await flush();
     assert.equal(b.hub.state,'fallback');assert.equal(b.pages.size,8);
     assert.ok(b.hub.registryStatusHTML().includes(b.hub.L10N[locale].ui.registryUnavailable));
     const life=b.hub.models.find(m=>m.slug==='lifeos');
@@ -150,7 +155,7 @@ for(const locale of locales){
 
   test(locale+': successful synthetic registry uses dated current links and local copy',async()=>{
     const b=boot({locale});const fixture=JSON.parse(JSON.stringify(b.hub.FALLBACK_REGISTRY));
-    for(const p of fixture.products){p.updatedAt='2026-12-11';for(const item of [...p.surfaces,...p.claims]){item.verifiedAt='2026-12-11';item.expiresAt='2026-12-12';}}
+    for(const p of fixture.products){p.updatedAt=TODAY;for(const item of [...p.surfaces,...p.claims]){item.verifiedAt=TODAY;item.expiresAt=TOMORROW;}}
     b.response(fixture);await flush();
     assert.equal(b.hub.state,'network');assert.ok(b.app.innerHTML.includes(b.hub.L10N[locale].ui.registryReady));
     assert.equal(b.hub.models.find(m=>m.slug==='lifeos').stores.ios,'https://apps.apple.com/app/id6771527233');
@@ -321,7 +326,7 @@ test('appearance focus and route survive locale and asynchronous directory refre
   const afterLocale=b.pages.get('pg-lo').appearance;
   assert.notEqual(afterLocale,select);assert.equal(b.doc.activeElement,afterLocale);assert.equal(afterLocale.value,'dark');
   const fixture=JSON.parse(JSON.stringify(b.hub.FALLBACK_REGISTRY));
-  for(const product of fixture.products){product.updatedAt='2026-12-11';for(const item of [...product.surfaces,...product.claims]){item.verifiedAt='2026-12-11';item.expiresAt='2026-12-12';}}
+  for(const product of fixture.products){product.updatedAt=TODAY;for(const item of [...product.surfaces,...product.claims]){item.verifiedAt=TODAY;item.expiresAt=TOMORROW;}}
   b.response(fixture);await flush();
   assert.equal(b.hub.state,'network');assert.ok(b.pages.get('pg-lo').active);
   assert.equal(b.doc.activeElement,b.pages.get('pg-lo').appearance);assert.notEqual(b.doc.activeElement,afterLocale);

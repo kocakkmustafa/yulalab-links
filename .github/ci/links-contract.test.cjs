@@ -16,7 +16,11 @@ const PAGE = {holding: 'pg-holding', braavolabs: 'pg-bl', bl: 'pg-bl', lifeos: '
   jablab: 'pg-jablab', jb: 'pg-jablab', gravita: 'pg-gravita', gr: 'pg-gravita', ostinato: 'pg-ostinato', os: 'pg-ostinato',
   choreia: 'pg-choreia', ch: 'pg-choreia', yulalab: 'pg-holding'};
 const ORIGIN = 'https://links.yulalab.com';
-const IN_WINDOW = '2026-12-11T09:00:00Z', AFTER_EXPIRY = '2027-02-01T09:00:00Z';
+// The clock follows the vendored registry, so a renewed copy needs no edit here: the day it was generated for,
+// and the day after its last surface or claim expires.
+const day = (date, n) => new Date(Date.parse(date + 'T09:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const TODAY = registry.asOf, LAST = registry.products.flatMap(p => [...p.surfaces, ...p.claims]).map(i => i.expiresAt).sort().at(-1);
+const IN_WINDOW = `${TODAY}T09:00:00Z`, AFTER_EXPIRY = `${day(LAST, 1)}T09:00:00Z`;
 
 function boot({search = '', hash = '', clock = IN_WINDOW} = {}) {
   const pages = new Map(), writes = [], windowListeners = {};
@@ -164,7 +168,7 @@ const renderedStores = hub => Object.fromEntries(hub.models.flatMap(m => PLATFOR
 
 test('every product x platform: the rendered store link equals the verified registry surface, or is absent', () => {
   const b = boot();
-  const want = expectedStores(registry, '2026-12-11');
+  const want = expectedStores(registry, TODAY);
   assert.equal(Object.keys(want).length, 14);
   assert.deepEqual(renderedStores(b.hub), want);
   const shown = hrefs(b.app.innerHTML).filter(h => STORE.test(h));
@@ -178,7 +182,7 @@ test('every product x platform: the rendered store link equals the verified regi
 test('a valid network answer is accepted (state network) and renders the same verified store links', async () => {
   const b = boot(); b.response(clone()); await flush();
   assert.equal(b.hub.state, 'network');
-  assert.deepEqual(renderedStores(b.hub), expectedStores(registry, '2026-12-11'));
+  assert.deepEqual(renderedStores(b.hub), expectedStores(registry, TODAY));
 });
 
 test('research products and a lifeos android "coming-soon" never show a store link', () => {
@@ -203,13 +207,13 @@ test('after every surface expires no store link remains anywhere (offline snapsh
 });
 
 test('for each surface: status, url and date mutations remove exactly that button', async () => {
-  const base = expectedStores(registry, '2026-12-11');
+  const base = expectedStores(registry, TODAY);
   const cases = [];
   for (const p of registry.products) for (const s of p.surfaces) if (PLATFORMS.includes(s.kind)) cases.push([p.slug, s.kind]);
   assert.ok(cases.length >= 3);
   for (const [slug, kind] of cases) {
-    for (const [label, mutate] of [['coming-soon', s => { s.status = 'coming-soon'; }], ['expired', s => { s.expiresAt = '2026-12-10'; }],
-      ['no url', s => { s.url = ''; s.status = 'coming-soon'; }], ['verified in the future', s => { s.verifiedAt = '2027-01-01'; }]]) {
+    for (const [label, mutate] of [['coming-soon', s => { s.status = 'coming-soon'; }], ['expired', s => { s.verifiedAt = s.expiresAt = day(TODAY, -1); }],
+      ['no url', s => { s.url = ''; s.status = 'coming-soon'; }], ['verified in the future', s => { s.verifiedAt = day(TODAY, 1); }]]) {
       const data = clone(); mutate(data.products.find(p => p.slug === slug).surfaces.find(s => s.kind === kind));
       const b = boot(); b.response(data); await flush();
       assert.equal(b.hub.state === 'network', label !== 'verified in the future', `${label}: accepted answers must reach the network path`);
@@ -229,7 +233,7 @@ test('a store surface cannot be invented for a product or platform the registry 
     const data = clone(), p = data.products.find(x => x.slug === slug);
     p.surfaces = p.surfaces.filter(s => s.kind !== kind);
     p.surfaces.push({kind, url: kind === 'ios' ? 'https://apps.apple.com/app/id1' : 'https://play.google.com/store/apps/details?id=x', status: 'live',
-      source: 'x', verifiedAt: '2026-12-01', expiresAt: '2027-01-30'});
+      source: 'x', verifiedAt: TODAY, expiresAt: day(TODAY, 30)});
     const b = boot(); b.response(data); await flush();
     // Hosts are allowlisted per product and platform: an unlisted pair is refused, so the snapshot (no link) stays.
     assert.equal(renderedStores(b.hub)[`${slug}/${kind}`], null, `${slug}/${kind}`);
