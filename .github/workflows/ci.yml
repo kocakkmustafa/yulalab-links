@@ -47,6 +47,11 @@ jobs:
         run: |
           python3 .github/ci/url-matrix-contract.py
           node --test .github/ci/static-day-boundary.test.cjs
+      - name: Validate registry version parity and the safe-fallback / no-fake-store contract (YL-023)
+        run: |
+          python3 -I .github/ci/registry-parity.py
+          python3 -I .github/ci/registry-parity.py --self-test
+          node --test .github/ci/links-contract.test.cjs
       - name: Validate eight-language behavior and generated markup
         run: |
           node --test .github/ci/locale-contract.test.cjs

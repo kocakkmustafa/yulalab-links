@@ -18,6 +18,12 @@ verifiedAt: 2026-12-04
 source registry SHA-256: f74697bfb86ccaea72d61c98ed98993e593a5d8e101a14fc2951187463c9dda6
 ```
 
+## Sürüm eşliği ve güvenli geri dönüş (YL-023)
+
+- Sürüm özeti = kayıt baytlarının SHA-256 değeri + `asOf` + ürün başına `updatedAt`. `registry-parity.py` bunu vendored kopyada, README anlık görüntüsünde ve `index.html` gömülü yedeğinde karşılaştırır; site dosyası verilirse (`registry-parity.py <yulalab-web>/public/portfolio-registry.json` ya da `YULALAB_WEB_REGISTRY`) kopya eskiyse ya da farklıysa kırmızıdır. CI'da site dosyası yoktur: o yarı "SKIPPED" yazılır, kanıt sayılmaz. `--self-test` eski, yeni, farklı ve sürüklenmiş kopyanın kırmızı olduğunu kanıtlar.
+- `links-contract.test.cjs` gerçek hub betiğini VM'de koşar: bilinmeyen, kaldırılmış, bozuk, kodlanmış, büyük/küçük harfli, eğik çizgili ve iç içe adreslerde tam bir sayfa görünür kalır ve adres hub'dan çıkmaz; sorgu değeri işaretlemeye yansımaz; bozuk kayıt cevabı gömülü anlık görüntüde kalır; mağaza bağlantısı yalnız kayıtta doğrulanmış, tarihi geçerli yüzey için vardır (7 ürün x iOS/Android).
+- Barındırıcıda bilinmeyen yol, yönlendirmesiz 404 alır (`url-matrix-contract.py`); canlı kodlar bu depodan doğrulanmaz.
+
 ## Rotalar
 
 | Canonical route | Hash route | Lifecycle |
@@ -59,6 +65,9 @@ Kaynak `.github/ci/portfolio-registry.json`, yulalab-web `public/portfolio-regis
 ```bash
 git diff --check <taban-sha> HEAD
 python3 -I .github/ci/build-embedded.py --check
+python3 -I .github/ci/registry-parity.py
+python3 -I .github/ci/registry-parity.py --self-test
+node --test .github/ci/links-contract.test.cjs
 python3 .github/ci/verify-published-source.py
 python3 .github/ci/static-contract.py
 python3 .github/ci/url-matrix-contract.py
