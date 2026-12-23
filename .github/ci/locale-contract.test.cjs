@@ -104,7 +104,7 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
   const hub=context.hub;
   function response(data,type='application/json',ok=true){resolveFetch({ok,status:ok?200:503,headers:{get(){return type;}},text(){return Promise.resolve(typeof data==='string'?data:JSON.stringify(data));}});}
   if(network==='reject')rejectFetch(Error('synthetic offline'));
-  return {hub,doc,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
+  return {hub,doc,nav:context.navigator,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
     dispatchChange(target){for(const fn of listeners.change||[])fn({target});},
     dispatchDocument(name){for(const fn of listeners[name]||[])fn({});},
     sent(){return Promise.all(beacons.map(async item=>JSON.parse(await item.body.text())));},
@@ -563,6 +563,17 @@ test('blocked storage: one value for the page load, another one for the next',as
   assert.equal(values.length,3);assert.equal(new Set(values).size,1);assert.match(values[0],/^[0-9a-f]{32}$/);
   b.doc.cookie='yula_count_visits=no';clickProduct(b);b.doc.cookie=YES;clickProduct(b);
   assert.notEqual((await b.sent()).at(-1).session,values[0],'a value does not outlive a no');
+});
+
+test('before a yes the page looks at the signals of the browser and the stored answer first, and at nothing else for the count',()=>{
+  const read=[];
+  const watch=(target,key,value)=>Object.defineProperty(target,key,{configurable:true,enumerable:true,get(){read.push(key);return value();}});
+  let cookie='';const b=boot({enabled:true});
+  watch(b.doc,'cookie',()=>cookie);watch(b.doc,'prerendering',()=>false);watch(b.nav,'globalPrivacyControl',()=>false);watch(b.nav,'webdriver',()=>false);
+  clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie']);
+  read.length=0;b.dispatchDocument('visibilitychange');assert.deepEqual(read.slice(0,2),['globalPrivacyControl','cookie']);assert.ok(!read.includes('webdriver'));
+  read.length=0;cookie=YES;clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie','prerendering','webdriver']);
+  assert.equal(b.beacons.length,1);
 });
 
 test('a page opened in advance sends, keeps and asks nothing until it is shown; a browser under test control never',async()=>{

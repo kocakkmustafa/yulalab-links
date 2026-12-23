@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-vv+TKwbAXMU/bkRAJPycM0wGRGn7Fu+TzgQYq8LSr98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-1SzBPoNxFL3Lwa7pBHbYi7Cc5rrsW7LSp/VRfBpzajk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -2598,9 +2598,10 @@ window.go = navigate;
 
   // False when nothing was sent, so that a view can still be counted after a yes on the same page.
   function track(event, extra){
+    // First of all, before the page looks at anything else.
+    if(!visitAllowed()){ forget(); return false; }
     // A page the browser opened in advance is no visit yet; a browser under test control is none.
     if(document.prerendering || navigator.webdriver) return false;
-    if(!visitAllowed()){ forget(); return false; }
     var s = session();
     if(!s) return false;
     var body = { v:1, event:event, locale:locale, page:currentPage(), session:s };
@@ -2693,8 +2694,8 @@ window.go = navigate;
   // The question is open while there is no answer. A browser that asks not to be tracked, or keeps no cookies, is not asked.
   function sync(){
     try {
-      if(document.prerendering) return;
       if(!visitAllowed()){ forget(); lastView = null; }
+      if(document.prerendering) return;
       var root = document.documentElement;
       if(!browserSignalsNo() && navigator.cookieEnabled && !visitAnswer()){ root.dataset.visitQuestion = 'open'; }
       else if(root.dataset.visitQuestion){
