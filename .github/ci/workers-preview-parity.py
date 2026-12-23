@@ -121,6 +121,7 @@ def expectations():
     for path in ("/.well-known/", "/.well-known/x", "/.well-known/apple-app-site-association.json", "/apple-app-site-association",
                  "/en/.well-known/assetlinks.json", "/tr/.well-known/apple-app-site-association"):
         rows[path] = (404, None, "404.html")
+    rows["/lifeos/auth/x"] = (404, None, "404.html")
     out = [("GET", path, *want) for path, want in rows.items()]
     return out + [("HEAD", path, *rows[path]) for path in ("/", "/robots.txt", "/lifeos", "/bf", "/" + app_links.AASA, "/" + app_links.ASSETLINKS)]
 
@@ -199,7 +200,8 @@ def compare(base, name=None, token=None):
         if file:
             if (headers.get("content-type") or "").lower() != TYPES[file]:
                 diffs.append(("type", where, TYPES[file], headers.get("content-type")))
-            cache = CACHES.get(file, CACHE)
+            private = path.startswith("/lifeos/auth/") and app_links.PATH in app_links.header_rules()
+            cache = app_links.PAGE_RULE["Cache-Control"] if private else CACHES.get(file, CACHE)
             if headers.get("cache-control") != cache:
                 diffs.append(("header", f"{where} cache-control", cache, headers.get("cache-control")))
             if method == "GET" and body != (root / file).read_bytes():

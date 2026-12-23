@@ -111,6 +111,10 @@ def differences():
 
 def write():
     want, path = served(), root / "_headers"
+    receipt = RECEIPT.read_text(encoding="utf-8")
+    old = next(c["candidateSha256"] for c in json.loads(receipt)["changes"] if c["path"] == "_headers")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != old:
+        raise SystemExit("_headers differs from its reviewed receipt; review that change first, nothing was written")
     for name in (AASA, ASSETLINKS, PAGE):
         target = root / name
         if name in want:
@@ -121,8 +125,6 @@ def write():
     path.write_text(with_rules(path.read_text(encoding="utf-8")), encoding="utf-8")
     # The digests in `_headers` belong to build-embedded.py; the receipt then names the new bytes.
     subprocess.run([sys.executable, "-I", str(root / ".github/ci/build-embedded.py")], check=True, stdout=subprocess.DEVNULL)
-    receipt = RECEIPT.read_text(encoding="utf-8")
-    old = next(c["candidateSha256"] for c in json.loads(receipt)["changes"] if c["path"] == "_headers")
     RECEIPT.write_text(receipt.replace(old, hashlib.sha256(path.read_bytes()).hexdigest()), encoding="utf-8")
 
 

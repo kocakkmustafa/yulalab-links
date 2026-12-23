@@ -114,6 +114,18 @@ def static():
             before = snapshot(copy)
             assert "app-links.json: " in run(copy, sys.executable, ".github/ci/app_links.py", ok=False), value
             assert snapshot(copy) == before, f"a refused value must write nothing: {value!r}"
+        # A change of `_headers` that nobody reviewed stays red: this script never puts it into the receipt.
+        fill(copy, TEAM, KEY)
+        headers = copy / "_headers"
+        for old, new in (("connect-src https://yulalab.com", "connect-src *"), ("  X-Frame-Options: DENY\n", "")):
+            good = headers.read_text(encoding="utf-8")
+            assert old in good
+            headers.write_text(good.replace(old, new), encoding="utf-8")
+            before = snapshot(copy)
+            run(copy, sys.executable, ".github/ci/app_links.py", ok=False)
+            assert snapshot(copy) == before, "an unreviewed _headers must stay as it is, and so must the receipt"
+            headers.write_text(good, encoding="utf-8")
+        print("as it must be: an unreviewed change of _headers is refused")
         print(f"as it must be: {len(REFUSED)} values of the wrong form refused, nothing written")
 
 
