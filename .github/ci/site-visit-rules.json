@@ -1,9 +1,9 @@
 {
   "source": "yulalab-web",
-  "commit": "0ea655a8234075ea6cc644b4a90d2fc7b2aa0213",
+  "commit": "a997047dc804708b7ba120884d490cde85a48bd7",
   "sourceSha256": {
     "src/lib/analytics/campaign-tags.ts": "467d1dd7ddce813a98148661a28d736553205bcb1489336e9b7ab8b855739168",
-    "src/lib/measurement-choice.ts": "8811252a37d328e40527b2c80de6a7f01d56f55501a5beb0b4ca799482a489e2",
+    "src/lib/measurement-choice.ts": "8b0869df5854d2a511f9c687844255c3b5b425afe5056ee2f2149f802204c4f8",
     "src/data/measurement-choice-texts.ts": "b2933248c0733ff5682046c6108d68223575b64e09d3100b9a78fcd26e43968f"
   },
   "cookie": "yula_count_visits",

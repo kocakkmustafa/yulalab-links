@@ -575,8 +575,21 @@ test('before a yes the page looks at the signals of the browser and the stored a
   watch(b.doc,'cookie',()=>cookie);watch(b.doc,'prerendering',()=>false);watch(b.nav,'globalPrivacyControl',()=>false);watch(b.nav,'webdriver',()=>false);
   clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie']);
   read.length=0;b.dispatchDocument('visibilitychange');assert.deepEqual(read.slice(0,2),['globalPrivacyControl','cookie']);assert.ok(!read.includes('webdriver'));
-  read.length=0;cookie=YES;clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie','prerendering','webdriver']);
+  read.length=0;cookie=YES;clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie','globalPrivacyControl','cookie','prerendering','webdriver']);
   assert.equal(b.beacons.length,1);
+});
+
+test('before a yes neither the link that was pressed nor the address of the page is read for the count',()=>{
+  const reads=[];
+  const link={get href(){reads.push('href');return 'https://apps.apple.com/app/id6771527233';}};
+  const press=b=>b.listeners.click.forEach(fn=>fn({target:{closest:selector=>selector==='a[href^="https://"]'?link:null},preventDefault(){}}));
+  for(const cookie of ['','yula_count_visits=no','yula_uncounted=1']){
+    const b=boot({enabled:true,cookie});press(b);assert.deepEqual(reads,[]);
+    assert.equal(b.beacons.length,0);
+  }
+  const b=boot({enabled:true,cookie:YES});press(b);assert.deepEqual(reads,['href']);
+  const source=html.slice(html.indexOf('function reportCurrentView()'));
+  assert.match(source,/^function reportCurrentView\(\)\{ if\(!visitAllowed\(\)\) return; /);
 });
 
 test('a page opened in advance sends, keeps and asks nothing until it is shown; a browser under test control never',async()=>{

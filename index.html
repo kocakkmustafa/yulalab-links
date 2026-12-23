@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-jpz1wCR3iLiR10niYwLH10/8PbeV/YmSHuq2HH44Wqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-ym2SSlcxxkNpn0KKP/3oQMXkyLAI2de5hgCa3919bEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -2646,6 +2646,7 @@ window.go = navigate;
   }
 
   function reportOutbound(a){
+    if(!visitAllowed()){ forget(); return; }
     var url = new URL(a.href);
     var kind = classify(url.host);
     if(!kind) return; // not a funnel step — see classify()
@@ -2692,7 +2693,7 @@ window.go = navigate;
       lastView = track('product_view', { product: slug }) ? slug : null;
     } catch(err){ /* never break routing */ }
   };
-  function reportCurrentView(){ window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding'); }
+  function reportCurrentView(){ if(!visitAllowed()) return; window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding'); }
 
   // The question is open while there is no answer. A browser that asks not to be tracked, or keeps no cookies, is not asked.
   function sync(){
