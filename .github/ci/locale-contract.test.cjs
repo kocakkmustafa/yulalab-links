@@ -422,6 +422,7 @@ test('the copies of the cookie name, campaign tags and texts are those of the si
   assert.deepEqual(JSON.parse(constant('VISIT_TAGS')),rules.tags);
   assert.deepEqual(JSON.parse(constant('VISIT_TEXTS')),rules.texts);
   assert.equal(JSON.parse(constant('VISIT_COOKIE')),rules.cookie);
+  assert.equal(JSON.parse(constant('VISIT_OLD_REFUSAL')),rules.oldRefusal);
   assert.deepEqual(Object.keys(rules.texts),locales);
   assert.equal(rules.otherTag,'other');
   assert.equal(YES,rules.cookie+'=yes');
@@ -469,6 +470,7 @@ test('an unknown language opens the default page without an error',()=>{
 
 for(const [name,options] of [
   ['no answer',{}],['a no',{cookie:'yula_count_visits=no'}],['a yes beside a no',{cookie:YES+'; yula_count_visits=no'}],
+  ['the old refusal',{cookie:'yula_uncounted=1'}],['the old refusal over a yes',{cookie:YES+'; yula_uncounted=1'}],
   ['another value',{cookie:'yula_count_visits=yes1'}],['another cookie',{cookie:'xyula_count_visits=yes; yula_count_speed=yes'}],
   ['Global Privacy Control over a yes',{cookie:YES,nav:{globalPrivacyControl:true}}],['Do Not Track over a yes',{cookie:YES,nav:{doNotTrack:'1'}}],
   ['the old form of Do Not Track over a yes',{cookie:YES,win:{doNotTrack:'1'}}],
@@ -485,7 +487,8 @@ for(const [name,options] of [
 
 test('who has answered, sends a signal or keeps no cookies is not asked',()=>{
   assert.ok(asks(boot({enabled:true})));assert.ok(asks(boot({enabled:true,cookie:'yula_count_visits=maybe'})));
-  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{win:{doNotTrack:'1'}},{nav:{cookieEnabled:false}}])
+  assert.ok(asks(boot({enabled:true,cookie:'yula_uncounted=0'})));
+  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{cookie:'yula_uncounted=1'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{win:{doNotTrack:'1'}},{nav:{cookieEnabled:false}}])
     assert.ok(!asks(boot({enabled:true,...options})),JSON.stringify(options));
 });
 
