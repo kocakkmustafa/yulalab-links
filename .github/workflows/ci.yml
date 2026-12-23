@@ -13,7 +13,7 @@ concurrency:
 jobs:
   static-contract:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout exact revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -60,13 +60,18 @@ jobs:
         run: python3 -B -O .github/ci/test-netlify-ignore.py
       - name: Validate Netlify hosting and package parity
         run: python3 .github/ci/netlify-contract.py "$RUNNER_TEMP/links-static" > "$RUNNER_TEMP/links-static-manifest.json"
+      - name: App link files match their one source; every state with made-up values (YL-095)
+        run: |
+          python3 .github/ci/app_links.py --check
+          node --test .github/ci/app-links-page.test.cjs
+          python3 .github/ci/app-links-states.py
       - name: Record static package identity in free job logs
         run: |
           set -euo pipefail
           git rev-parse HEAD
           git rev-parse HEAD^{tree}
           cat "$RUNNER_TEMP/links-static-manifest.json"
-          sha256sum "$RUNNER_TEMP/links-static"/*
+          find "$RUNNER_TEMP/links-static" -type f -print0 | sort -z | xargs -0 sha256sum
           echo "No Actions artifact or cache upload; exact static package and source guards remain mandatory."
   workers-preview:
     # YL-034: every address on a real local Worker against the Netlify rules. No account, no secret, no upload.
@@ -91,6 +96,8 @@ jobs:
         run: python3 .github/ci/workers-preview-parity.py
       - name: Each kind of difference goes red
         run: python3 .github/ci/workers-preview-parity.py --self-test
+      - name: The switched-on app link files on a real local Worker (YL-095)
+        run: python3 .github/ci/app-links-states.py --worker
       - name: The preview command packs without an account
         run: sh .github/cloudflare/preview.sh --dry-run
   deploy-gate:

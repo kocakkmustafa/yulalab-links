@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "path": "/lifeos/auth/*",
+  "apple": {
+    "bundleId": "com.mustafakaankocak.lifeos",
+    "teamId": null
+  },
+  "android": {
+    "package": "com.mustafakaankocak.lifeos",
+    "playAppSigningSha256": null
+  }
+}

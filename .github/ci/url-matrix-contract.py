@@ -13,6 +13,11 @@ import http.client
 import json
 import os
 import re
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import app_links  # noqa: E402  (YL-095)
 
 root = Path(__file__).resolve().parents[2]
 matrix = json.loads((root / ".github/ci/url-matrix.json").read_text(encoding="utf-8"))
@@ -76,9 +81,9 @@ assert len(digests) == 2
 header_csp = next(l.split(":", 1)[1].strip() for l in (root / "_headers").read_text(encoding="utf-8").splitlines()
                   if l.strip().startswith("Content-Security-Policy:"))
 meta_csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', page).group(1)
-for name, csp in (("_headers", header_csp), ("meta", meta_csp)):
+for name, csp, extra in (("_headers", header_csp, app_links.script_digests()), ("meta", meta_csp, [])):
     script_src = next(d.split()[1:] for d in csp.split(";") if d.split()[:1] == ["script-src"])
-    assert sorted(script_src) == digests, f"{name}: script-src does not match the inline scripts"
+    assert sorted(script_src) == sorted(digests + extra), f"{name}: script-src does not match the inline scripts"
 assert "unsafe-inline" not in header_csp.split("style-src")[0], "script-src must stay hash-only"
 print(f"url-matrix layer 1: PASS ({len(rows)} rows)")
 

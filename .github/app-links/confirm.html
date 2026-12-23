@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>LifeOS — Yula Lab</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;box-sizing:border-box;font:16px/1.5 system-ui,sans-serif;background:#F5F3EE;color:#0A0A0A}
+main{max-width:28rem;display:grid;gap:16px}
+h1,p{margin:0}
+h1{font-size:24px}
+[hidden]{display:none!important}
+a{color:inherit;display:block;padding:12px 16px;text-align:center;border:1px solid;border-radius:12px;text-decoration:none}
+#open{background:#0A0A0A;color:#F5F3EE}
+a:focus-visible{outline:2px solid;outline-offset:3px}
+@media (prefers-color-scheme:dark){body{background:#0A0A0A;color:#F5F3EE}#open{background:#F5F3EE;color:#0A0A0A}}
+</style>
+</head>
+<body>
+<main>
+<h1><bdi dir="ltr">LifeOS</bdi></h1>
+<p id="text">If LifeOS is installed, the link in the e-mail opens in the app. If it is not, install it first, then tap the link in the e-mail again.</p>
+<p id="computer">On a computer? Open the e-mail on your phone.</p>
+<noscript><p lang="tr">LifeOS yüklüyse e-postadaki bağlantı uygulamada açılır. Yüklü değilse önce yükle, sonra e-postadaki bağlantıya yeniden dokun. Bilgisayardaysan e-postayı telefonunda aç.</p></noscript>
+<a id="open" href="/" hidden>Open in LifeOS</a>
+<a id="get" href="/?lang=en#lifeos">Get LifeOS</a>
+</main>
+<script>
+(function(){
+  // [page text, open button, get button, text for a link without a valid code, mail opened on a computer]
+  var T = {
+    tr:["LifeOS yüklüyse düğmeyle aç. Yüklü değilse önce yükle, sonra e-postadaki bağlantıya yeniden dokun.","LifeOS’ta aç","LifeOS’u edin","Bu bağlantı eksik. Uygulamadan yeni bir e-posta iste.","Bilgisayardaysan e-postayı telefonunda aç."],
+    en:["If LifeOS is installed, open it with the button. If it is not, install it first, then tap the link in the e-mail again.","Open in LifeOS","Get LifeOS","This link is incomplete. Ask for a new e-mail in the app.","On a computer? Open the e-mail on your phone."],
+    "es-419":["Si LifeOS está instalada, ábrela con el botón. Si no, instálala primero y vuelve a tocar el enlace del correo.","Abrir en LifeOS","Obtener LifeOS","Este enlace está incompleto. Pide un nuevo correo en la app.","¿Estás en una computadora? Abre el correo en tu teléfono."],
+    "pt-BR":["Se o LifeOS estiver instalado, abra-o com o botão. Se não, instale-o primeiro e toque de novo no link do e-mail.","Abrir no LifeOS","Obter o LifeOS","Este link está incompleto. Peça um novo e-mail no app.","Está no computador? Abra o e-mail no celular."],
+    de:["Wenn LifeOS installiert ist, öffne es mit der Schaltfläche. Wenn nicht, installiere es zuerst und tippe dann erneut auf den Link in der E-Mail.","In LifeOS öffnen","LifeOS laden","Dieser Link ist unvollständig. Fordere in der App eine neue E-Mail an.","Am Computer? Öffne die E-Mail auf deinem Telefon."],
+    fr:["Si LifeOS est installée, ouvrez-la avec le bouton. Sinon, installez-la d’abord, puis touchez à nouveau le lien dans l’e-mail.","Ouvrir dans LifeOS","Obtenir LifeOS","Ce lien est incomplet. Demandez un nouvel e-mail dans l’application.","Sur un ordinateur ? Ouvrez l’e-mail sur votre téléphone."],
+    ja:["LifeOSがインストール済みの場合は、ボタンで開いてください。まだの場合は、先にインストールしてから、メールのリンクをもう一度タップしてください。","LifeOSで開く","LifeOSを入手","このリンクは不完全です。アプリで新しいメールをリクエストしてください。","パソコンの場合は、スマートフォンでメールを開いてください。"],
+    ar:["إذا كان LifeOS مثبتًا، فافتحه بالزر. وإن لم يكن مثبتًا، فثبّته أولًا ثم اضغط على الرابط في البريد الإلكتروني مرة أخرى.","فتح في LifeOS","الحصول على LifeOS","هذا الرابط غير مكتمل. اطلب رسالة جديدة من داخل التطبيق.","على الكمبيوتر؟ افتح البريد الإلكتروني على هاتفك."],
+    it:["Se LifeOS è installata, aprila con il pulsante. Altrimenti installala prima, poi tocca di nuovo il link nell’e-mail.","Apri in LifeOS","Ottieni LifeOS","Questo link è incompleto. Richiedi una nuova e-mail nell’app.","Sei al computer? Apri l’e-mail sul telefono."],
+    ko:["LifeOS가 설치되어 있으면 버튼으로 여세요. 설치되어 있지 않으면 먼저 설치한 다음 이메일의 링크를 다시 탭하세요.","LifeOS에서 열기","LifeOS 받기","이 링크는 완전하지 않습니다. 앱에서 새 이메일을 요청하세요.","컴퓨터에서 보고 있다면 휴대전화에서 이메일을 여세요."],
+    id:["Jika LifeOS sudah terpasang, buka dengan tombol. Jika belum, pasang dulu, lalu ketuk lagi tautan di email.","Buka di LifeOS","Dapatkan LifeOS","Tautan ini tidak lengkap. Minta email baru di aplikasi.","Di komputer? Buka email di ponsel."],
+    pl:["Jeśli LifeOS jest zainstalowany, otwórz go przyciskiem. Jeśli nie, najpierw go zainstaluj, a potem ponownie dotknij linku w e-mailu.","Otwórz w LifeOS","Pobierz LifeOS","Ten link jest niekompletny. Poproś w aplikacji o nowy e-mail.","Na komputerze? Otwórz e-mail na telefonie."],
+    hi:["अगर LifeOS इंस्टॉल है, तो उसे बटन से खोलें। अगर नहीं है, तो पहले इंस्टॉल करें, फिर ईमेल के लिंक पर दोबारा टैप करें।","LifeOS में खोलें","LifeOS पाएं","यह लिंक अधूरा है। ऐप में नया ईमेल मंगाएं।","कंप्यूटर पर हैं? ईमेल अपने फ़ोन पर खोलें।"],
+    "zh-Hans":["如果已安装 LifeOS，请用按钮打开。如果尚未安装，请先安装，然后再次点按邮件中的链接。","在 LifeOS 中打开","获取 LifeOS","此链接不完整。请在应用中重新请求邮件。","正在使用电脑？请在手机上打开邮件。"]
+  };
+  function byId(id){ return document.getElementById(id); }
+  var query = new URLSearchParams(window.location.search);
+  function known(tag){
+    var low = String(tag).toLowerCase(), codes = Object.keys(T), i;
+    for (i = 0; i < codes.length; i++) if (codes[i].toLowerCase() === low) return codes[i];
+    for (i = 0; i < codes.length; i++) if (codes[i].split("-")[0].toLowerCase() === low.split("-")[0]) return codes[i];
+    return null;
+  }
+  var wanted = [query.get("lang") || ""].concat(navigator.languages || [navigator.language || "en"]);
+  var code = wanted.map(known).filter(Boolean)[0] || "en";
+  // The same rule as in the app: exactly one code and one type, nothing else is handed on.
+  var hashes = query.getAll("token_hash"), types = query.getAll("type");
+  var valid = hashes.length === 1 && /^[A-Za-z0-9_-]{1,512}$/.test(hashes[0]) &&
+              types.length === 1 && (types[0] === "signup" || types[0] === "recovery");
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+  byId("text").textContent = T[code][valid ? 0 : 3];
+  byId("computer").textContent = T[code][4];
+  byId("open").textContent = T[code][1];
+  byId("get").textContent = T[code][2];
+  byId("get").href = "/?lang=" + code + "#lifeos";
+  if (valid) {
+    byId("open").href = "io.supabase.lifeos://login-callback?token_hash=" + hashes[0] + "&type=" + types[0];
+    byId("open").hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

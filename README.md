@@ -93,7 +93,7 @@ python3 -m http.server 3300 --bind 127.0.0.1
 
 - Site Netlify üzerinden sunulur. `netlify.toml` yalnız `publish = "."` ve yayın tetiği `ignore` içerir; build komutu, eklenti ya da function yoktur.
 - WEB-057: üretim derlemesi yalnız `release:` ile başlayan commit satırında ya da `release-*` etiketinde koşar (`.github/netlify/ignore-build.sh`). Birleştirme başlığında `[skip netlify]` bulunur.
-- Yayın paketi, `netlify-contract.py`nin sahnelediği altı dosyadır: `index.html`, `404.html`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`.
+- Yayın paketi, `netlify-contract.py`nin sahnelediği altı dosyadır (açıkken YL-095 dosyaları eklenir): `index.html`, `404.html`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`.
 - Kaldırılan `/burunfarki`, `/burunfark` ve `/bf` için ilk yanıt yönlendirmesiz 404'tür; gövde her bilinmeyen adresteki gibi `404.html`dir (statik sözleşme; canlı durum kodu bu depodan doğrulanmaz).
 - Bu belge yayın kanıtı değildir.
 
@@ -113,6 +113,24 @@ sh .github/cloudflare/preview.sh --dry-run
 ```
 
 `.github/cloudflare/package.json` yalnız bu denetim ve önizleme için sabit sürümlü `wrangler` getirir; sitenin kendisinin bağımlılığı yoktur.
+
+## Uygulamayı açan bağlantılar (YL-095)
+
+Telefon, `/lifeos/auth/` ile başlayan bir bağlantıyı tarayıcı yerine uygulamada açmak için iki dosya okur: `/.well-known/apple-app-site-association` ve `/.well-known/assetlinks.json`. İkisi de 200, `application/json`, yönlendirmesiz ve dil öneksiz yanıtlanır.
+
+- Değerlerin tek yeri `.github/ci/app-links.json` dosyasıdır. `null` olan değerin dosyası hiç yoktur ve adresi 404 verir; yarım dosya oluşamaz. İkisi de `null` iken özellik kapalıdır.
+- `playAppSigningSha256`, Play Console'daki **uygulama imzalama anahtarı** sertifikasının SHA-256 değeridir; yükleme anahtarı ya da hata ayıklama anahtarı değildir.
+- Açmak ya da kapatmak: değeri yaz (ya da `null` yap), üreticiyi koş, çıkan her dosyayı birlikte commit'le. `_headers`, CSP özeti ve `_headers` makbuzu birlikte yenilenir.
+- Dosyalardan biri açıkken uygulaması olmayan telefon için `/lifeos/auth/confirm` sayfası da sunulur (14 dil; kaynağı `.github/app-links/confirm.html`).
+- `app-links-states.py` kapalı, yalnız Apple, yalnız Android ve ikisi açık durumlarını uydurma değerlerle depo kopyasında kurar; bütün sözleşmeler her durumda yeşil olmalıdır. `--worker` aynı durumları gerçek bir yerel Worker'da sorar.
+
+```bash
+python3 .github/ci/app_links.py            # app-links.json durumunu yazar
+python3 .github/ci/app_links.py --check    # CI: dosyalar bu durumdan farklıysa kırmızı
+python3 .github/ci/app-links-states.py
+python3 .github/ci/app-links-states.py --worker
+node --test .github/ci/app-links-page.test.cjs
+```
 
 ## Lisans
 
