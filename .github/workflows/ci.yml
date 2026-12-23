@@ -100,6 +100,8 @@ jobs:
         run: python3 .github/ci/app-links-states.py --worker
       - name: The preview command packs without an account
         run: sh .github/cloudflare/preview.sh --dry-run
+      - name: The production command packs without an account (YL-110)
+        run: sh .github/cloudflare/deploy.sh production --dry-run
   deploy-gate:
     # WEB-057 / K-H1: main'e giden PR başlığında `[skip netlify]` ya da `release:` yoksa kırmızı.
     # Başlık düzenlenince iş yeniden koşmaz (`edited` dinlenmez); düzelttikten sonra boş commit ya da
