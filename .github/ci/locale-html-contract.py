@@ -5,7 +5,10 @@ Document/catalogue contracts only; no network or browser execution.
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlparse
-import base64,hashlib,json,re
+import base64,hashlib,json,re,sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import app_links  # noqa: E402  (YL-095)
 
 root=Path(__file__).resolve().parents[2]
 source=(root/'index.html').read_text()
@@ -102,6 +105,7 @@ assert len(html_csp)==len(netlify_csp)==1
 for name,policy in [('HTML',html_csp[0]),('Netlify',netlify_csp[0])]:
     directives=[part.strip().split() for part in policy.split(';') if part.strip()]
     script_src=[tokens[1:] for tokens in directives if tokens[0]=='script-src']
-    assert script_src==[["'sha256-"+digest+"'" for digest in digests]], name+': script-src must be the exact two-script hash set'
+    extra=app_links.script_digests() if name=='Netlify' else []
+    assert script_src==[["'sha256-"+digest+"'" for digest in digests]+extra], name+': script-src must be the exact two-script hash set (header: plus the app link page while it is served)'
     assert not any(token in ["'unsafe-inline'","'unsafe-eval'"] for token in script_src[0])
 print(json.dumps({'result':'PASS','locales':14,'noscript_product_link_cells':product_link_cells,'ui_key_cells':574,'product_presentation_pairs':98,'product_presentation_texts':196,'og_alternates':13,'inline_script_count':2,'inline_script_sha256_base64':digests,'csp_exact_surfaces':['HTML','Netlify'],'limit':'Parsed HTML/catalogue only; no browser, layout, assistive technology, physical device, provider, deploy or translation expert acceptance.'},ensure_ascii=False))

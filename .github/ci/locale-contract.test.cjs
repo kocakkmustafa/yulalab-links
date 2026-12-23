@@ -583,6 +583,10 @@ test('both exact script digests are pinned in HTML and Netlify headers; attribut
     const directive=source.match(/script-src ([^;]+)/)[1];
     const actual=[...directive.matchAll(/'sha256-([^']+)'/g)].map(match=>match[1]);
     const expected=scripts.map(script=>crypto.createHash('sha256').update(script).digest('base64'));
+    const page=path.join(repo,'lifeos/auth/confirm.html'); // YL-095: exists only while an app link file is switched on
+    if(name==='_headers'&&fs.existsSync(page)){
+      expected.push(crypto.createHash('sha256').update(fs.readFileSync(page,'utf8').match(/<script>([\s\S]*?)<\/script>/)[1]).digest('base64'));
+    }
     assert.deepEqual(actual,expected,name);
     assert.deepEqual(directive.trim().split(/\s+/),expected.map(digest=>"'sha256-"+digest+"'"),name+': no additional script sources');
     assert.ok(!/unsafe-inline|unsafe-eval|https?:/.test(directive),name);

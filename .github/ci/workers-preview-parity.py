@@ -32,6 +32,7 @@ import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import app_links  # noqa: E402
 import workers_stage  # noqa: E402
 
 root = workers_stage.root
@@ -39,7 +40,9 @@ LIVE_NAME, PREVIEW_NAME = "links.yulalab.com", "yulalab-links-preview.example.wo
 CACHE = "public, max-age=0, must-revalidate"
 LOCALES = ("tr", "en", "es-419", "pt-BR", "de", "fr", "ja", "ar", "it", "ko", "id", "pl", "hi", "zh-Hans")
 TYPES = {"index.html": "text/html; charset=utf-8", "404.html": "text/html; charset=utf-8",
-         "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml"}
+         "robots.txt": "text/plain; charset=utf-8", "sitemap.xml": "application/xml",
+         app_links.AASA: "application/json", app_links.ASSETLINKS: "application/json", app_links.PAGE: "text/html; charset=utf-8"}
+CACHES = {app_links.AASA: "public, max-age=3600", app_links.ASSETLINKS: "public, max-age=3600", app_links.PAGE: "no-store"}
 # Headers of the local Worker that are compared elsewhere or say nothing. Anything else (a cookie, CORS ...) is a
 # difference. Cloudflare's own edge adds EDGE; they are allowed only when a real preview is read.
 NEUTRAL = {"date", "etag", "content-length", "transfer-encoding", "connection", "keep-alive", "cf-cache-status",
@@ -109,14 +112,23 @@ def expectations():
     for path in ("/_headers", "/_redirects", "/README.md", "/LICENSE", "/netlify.toml", "/.github/ci/url-matrix.json",
                  "/.git/HEAD", "/lifeos/x", "/lifeos.html", "/constructor"):
         rows[path] = (404, None, "404.html")
+    # YL-095: a phone asks for these addresses exactly so; a switched-off file is an unknown address.
+    app = app_links.served()
+    for name in (app_links.AASA, app_links.ASSETLINKS, app_links.PAGE):
+        path = "/" + name.removesuffix(".html")
+        for form in (path, path + "?lang=en", path + "?token_hash=made-up_1&type=signup"):
+            rows[form] = (200, None, name) if name in app else (404, None, "404.html")
+    for path in ("/.well-known/", "/.well-known/x", "/.well-known/apple-app-site-association.json", "/apple-app-site-association",
+                 "/en/.well-known/assetlinks.json", "/tr/.well-known/apple-app-site-association"):
+        rows[path] = (404, None, "404.html")
     out = [("GET", path, *want) for path, want in rows.items()]
-    return out + [("HEAD", path, *rows[path]) for path in ("/", "/robots.txt", "/lifeos", "/bf")]
+    return out + [("HEAD", path, *rows[path]) for path in ("/", "/robots.txt", "/lifeos", "/bf", "/" + app_links.AASA, "/" + app_links.ASSETLINKS)]
 
 
 def package_diffs(package):
     """The staged package holds exactly the known files and rules, also those no request would find."""
     diffs = []
-    want = {"404.html", "_headers", "_redirects", "index.html", "robots.txt", "sitemap.xml"}
+    want = {"404.html", "_headers", "_redirects", "index.html", "robots.txt", "sitemap.xml", *app_links.served()}
     got = {str(p.relative_to(package)) for p in package.rglob("*") if not p.is_dir()}
     if got != want:
         diffs.append(("package", "files", sorted(want), sorted(got)))
@@ -187,8 +199,9 @@ def compare(base, name=None, token=None):
         if file:
             if (headers.get("content-type") or "").lower() != TYPES[file]:
                 diffs.append(("type", where, TYPES[file], headers.get("content-type")))
-            if headers.get("cache-control") != CACHE:
-                diffs.append(("header", f"{where} cache-control", CACHE, headers.get("cache-control")))
+            cache = CACHES.get(file, CACHE)
+            if headers.get("cache-control") != cache:
+                diffs.append(("header", f"{where} cache-control", cache, headers.get("cache-control")))
             if method == "GET" and body != (root / file).read_bytes():
                 diffs.append(("content", where, f"bytes of {file}", f"{len(body)} other bytes"))
     for path, (status, location, file) in WORKERS_ONLY.items():

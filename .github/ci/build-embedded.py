@@ -22,6 +22,10 @@ import re
 import shutil
 import sys
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import app_links  # noqa: E402  (YL-095)
+
 root = Path(__file__).resolve().parents[2]
 registry_path = root / ".github/ci/portfolio-registry.json"
 args = sys.argv[1:]
@@ -135,7 +139,8 @@ page, n = re.subn(r'(<meta http-equiv="Content-Security-Policy" content="[^"]*?)
                   lambda m: m.group(1) + directive, page, count=1)
 assert n == 1
 headers = originals[headers_path]
-headers, n = re.subn(r"(  Content-Security-Policy: [^\n]*?)script-src [^;]*;", lambda m: m.group(1) + directive, headers, count=1)
+headers_directive = "script-src " + " ".join(digests + app_links.script_digests()) + ";"  # YL-095: page behind an app link
+headers, n = re.subn(r"(  Content-Security-Policy: [^\n]*?)script-src [^;]*;", lambda m: m.group(1) + headers_directive, headers, count=1)
 assert n == 1
 
 # --- 4. README snapshot ---------------------------------------------------------------------
