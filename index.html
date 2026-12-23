@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-vv+TKwbAXMU/bkRAJPycM0wGRGn7Fu+TzgQYq8LSr98='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-ym2SSlcxxkNpn0KKP/3oQMXkyLAI2de5hgCa3919bEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -1831,6 +1831,7 @@ var ENABLED = false;
 // yulalab.com and not here: only a cookie that a server sets lasts the promised 12 months in every browser,
 // and only there No and Yes stand side by side for this page and the site alike. This page asks and leads there.
 const VISIT_COOKIE = 'yula_count_visits';
+const VISIT_OLD_REFUSAL = 'yula_uncounted=1';
 const VISIT_TAGS = {"source":["links","google","instagram","linkedin","tiktok","x","youtube"],"medium":["email","organic","qr","referral","social"],"campaign":[],"content":[]};
 const VISIT_TEXTS = {
 "tr":{"settings": "Ziyaret sayımı ve hız ölçümü", "titleVisits": "Ziyaretini sayabilir miyiz?", "visitsText": "Bazı sayfaların açılmasını, bazı bağlantılara tıklamaları ve bir iletişim ya da başvuru formunun doldurulmaya başlandığını veya gönderildiğini sayarız. Gizlilik konulu bir mesaj göndermek sayılmaz. Bunun için bu sekmede rastgele bir değer ve geldiğin bağlantıda varsa kampanya etiketleri tutulur; kopyalanan ya da yeniden açılan sekme bunları koruyabilir.", "intro": "Yalnız sen evet dersen yaparız. Seçimin 12 ay saklanır; her sayfanın altından istediğin zaman değiştirebilirsin."},
@@ -1849,8 +1850,10 @@ const VISIT_TEXTS = {
 "zh-Hans":{"settings": "访问统计和速度测量", "titleVisits": "我们可以统计您的访问吗？", "visitsText": "我们统计部分页面的打开、部分链接的点击，以及联系表单或申请表单的开始填写和发送。发送有关隐私的消息不会被统计。为此，此标签页中会保存一个随机值；如果您点击进入的链接带有活动标签，也会保存这些标签。复制或重新打开的标签页可能会保留它们。", "intro": "只有在您选择“是”之后，我们才会这样做。您的选择会保存 12 个月，您可以随时在每个页面底部更改。"}
 };
 function visitAnswer(){
-  const values = String(document.cookie || '').split(';').map(function(part){ return part.trim(); })
-    .filter(function(part){ return part.indexOf(VISIT_COOKIE + '=') === 0; })
+  const parts = String(document.cookie || '').split(';').map(function(part){ return part.trim(); });
+  // Who was taken out before there was a question has said no; a new answer on yulalab.com removes this cookie.
+  if(parts.indexOf(VISIT_OLD_REFUSAL) !== -1) return 'no';
+  const values = parts.filter(function(part){ return part.indexOf(VISIT_COOKIE + '=') === 0; })
     .map(function(part){ return part.slice(VISIT_COOKIE.length + 1); });
   if(values.indexOf('no') !== -1) return 'no';
   return values.indexOf('yes') !== -1 ? 'yes' : null;
@@ -2598,9 +2601,10 @@ window.go = navigate;
 
   // False when nothing was sent, so that a view can still be counted after a yes on the same page.
   function track(event, extra){
+    // First of all, before the page looks at anything else.
+    if(!visitAllowed()){ forget(); return false; }
     // A page the browser opened in advance is no visit yet; a browser under test control is none.
     if(document.prerendering || navigator.webdriver) return false;
-    if(!visitAllowed()){ forget(); return false; }
     var s = session();
     if(!s) return false;
     var body = { v:1, event:event, locale:locale, page:currentPage(), session:s };
@@ -2642,6 +2646,7 @@ window.go = navigate;
   }
 
   function reportOutbound(a){
+    if(!visitAllowed()){ forget(); return; }
     var url = new URL(a.href);
     var kind = classify(url.host);
     if(!kind) return; // not a funnel step — see classify()
@@ -2688,13 +2693,13 @@ window.go = navigate;
       lastView = track('product_view', { product: slug }) ? slug : null;
     } catch(err){ /* never break routing */ }
   };
-  function reportCurrentView(){ window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding'); }
+  function reportCurrentView(){ if(!visitAllowed()) return; window.__yulaReportView(HASH_MAP[(window.location.hash||'').replace('#','').toLowerCase()] || 'holding'); }
 
   // The question is open while there is no answer. A browser that asks not to be tracked, or keeps no cookies, is not asked.
   function sync(){
     try {
-      if(document.prerendering) return;
       if(!visitAllowed()){ forget(); lastView = null; }
+      if(document.prerendering) return;
       var root = document.documentElement;
       if(!browserSignalsNo() && navigator.cookieEnabled && !visitAnswer()){ root.dataset.visitQuestion = 'open'; }
       else if(root.dataset.visitQuestion){

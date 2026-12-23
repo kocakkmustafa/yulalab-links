@@ -104,7 +104,7 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
   const hub=context.hub;
   function response(data,type='application/json',ok=true){resolveFetch({ok,status:ok?200:503,headers:{get(){return type;}},text(){return Promise.resolve(typeof data==='string'?data:JSON.stringify(data));}});}
   if(network==='reject')rejectFetch(Error('synthetic offline'));
-  return {hub,doc,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
+  return {hub,doc,nav:context.navigator,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
     dispatchChange(target){for(const fn of listeners.change||[])fn({target});},
     dispatchDocument(name){for(const fn of listeners[name]||[])fn({});},
     sent(){return Promise.all(beacons.map(async item=>JSON.parse(await item.body.text())));},
@@ -422,6 +422,7 @@ test('the copies of the cookie name, campaign tags and texts are those of the si
   assert.deepEqual(JSON.parse(constant('VISIT_TAGS')),rules.tags);
   assert.deepEqual(JSON.parse(constant('VISIT_TEXTS')),rules.texts);
   assert.equal(JSON.parse(constant('VISIT_COOKIE')),rules.cookie);
+  assert.equal(JSON.parse(constant('VISIT_OLD_REFUSAL')),rules.oldRefusal);
   assert.deepEqual(Object.keys(rules.texts),locales);
   assert.equal(rules.otherTag,'other');
   assert.equal(YES,rules.cookie+'=yes');
@@ -469,6 +470,7 @@ test('an unknown language opens the default page without an error',()=>{
 
 for(const [name,options] of [
   ['no answer',{}],['a no',{cookie:'yula_count_visits=no'}],['a yes beside a no',{cookie:YES+'; yula_count_visits=no'}],
+  ['the old refusal',{cookie:'yula_uncounted=1'}],['the old refusal over a yes',{cookie:YES+'; yula_uncounted=1'}],
   ['another value',{cookie:'yula_count_visits=yes1'}],['another cookie',{cookie:'xyula_count_visits=yes; yula_count_speed=yes'}],
   ['Global Privacy Control over a yes',{cookie:YES,nav:{globalPrivacyControl:true}}],['Do Not Track over a yes',{cookie:YES,nav:{doNotTrack:'1'}}],
   ['the old form of Do Not Track over a yes',{cookie:YES,win:{doNotTrack:'1'}}],
@@ -485,7 +487,8 @@ for(const [name,options] of [
 
 test('who has answered, sends a signal or keeps no cookies is not asked',()=>{
   assert.ok(asks(boot({enabled:true})));assert.ok(asks(boot({enabled:true,cookie:'yula_count_visits=maybe'})));
-  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{win:{doNotTrack:'1'}},{nav:{cookieEnabled:false}}])
+  assert.ok(asks(boot({enabled:true,cookie:'yula_uncounted=0'})));
+  for(const options of [{cookie:YES},{cookie:'yula_count_visits=no'},{cookie:'yula_uncounted=1'},{nav:{globalPrivacyControl:true}},{nav:{doNotTrack:'1'}},{nav:{doNotTrack:'yes'}},{win:{doNotTrack:'1'}},{nav:{cookieEnabled:false}}])
     assert.ok(!asks(boot({enabled:true,...options})),JSON.stringify(options));
 });
 
@@ -563,6 +566,30 @@ test('blocked storage: one value for the page load, another one for the next',as
   assert.equal(values.length,3);assert.equal(new Set(values).size,1);assert.match(values[0],/^[0-9a-f]{32}$/);
   b.doc.cookie='yula_count_visits=no';clickProduct(b);b.doc.cookie=YES;clickProduct(b);
   assert.notEqual((await b.sent()).at(-1).session,values[0],'a value does not outlive a no');
+});
+
+test('before a yes the page looks at the signals of the browser and the stored answer first, and at nothing else for the count',()=>{
+  const read=[];
+  const watch=(target,key,value)=>Object.defineProperty(target,key,{configurable:true,enumerable:true,get(){read.push(key);return value();}});
+  let cookie='';const b=boot({enabled:true});
+  watch(b.doc,'cookie',()=>cookie);watch(b.doc,'prerendering',()=>false);watch(b.nav,'globalPrivacyControl',()=>false);watch(b.nav,'webdriver',()=>false);
+  clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie']);
+  read.length=0;b.dispatchDocument('visibilitychange');assert.deepEqual(read.slice(0,2),['globalPrivacyControl','cookie']);assert.ok(!read.includes('webdriver'));
+  read.length=0;cookie=YES;clickProduct(b);assert.deepEqual(read,['globalPrivacyControl','cookie','globalPrivacyControl','cookie','prerendering','webdriver']);
+  assert.equal(b.beacons.length,1);
+});
+
+test('before a yes neither the link that was pressed nor the address of the page is read for the count',()=>{
+  const reads=[];
+  const link={get href(){reads.push('href');return 'https://apps.apple.com/app/id6771527233';}};
+  const press=b=>b.listeners.click.forEach(fn=>fn({target:{closest:selector=>selector==='a[href^="https://"]'?link:null},preventDefault(){}}));
+  for(const cookie of ['','yula_count_visits=no','yula_uncounted=1']){
+    const b=boot({enabled:true,cookie});press(b);assert.deepEqual(reads,[]);
+    assert.equal(b.beacons.length,0);
+  }
+  const b=boot({enabled:true,cookie:YES});press(b);assert.deepEqual(reads,['href']);
+  const source=html.slice(html.indexOf('function reportCurrentView()'));
+  assert.match(source,/^function reportCurrentView\(\)\{ if\(!visitAllowed\(\)\) return; /);
 });
 
 test('a page opened in advance sends, keeps and asks nothing until it is shown; a browser under test control never',async()=>{
