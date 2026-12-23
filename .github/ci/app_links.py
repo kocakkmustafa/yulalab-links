@@ -46,9 +46,9 @@ def load():
         if not re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+", str(name)):
             refuse("not an app id")
     team, key = apple["teamId"], android["playAppSigningSha256"]
-    if team is not None and not re.fullmatch(r"[A-Z0-9]{10}", str(team)):
+    if team is not None and not (isinstance(team, str) and re.fullmatch(r"[A-Z0-9]{10}", team)):
         refuse("teamId must be null or the 10 characters of the Apple team")
-    if key is not None and not re.fullmatch(r"[0-9A-F]{2}(:[0-9A-F]{2}){31}", str(key)):
+    if key is not None and not (isinstance(key, str) and re.fullmatch(r"[0-9A-F]{2}(:[0-9A-F]{2}){31}", key)):
         refuse("playAppSigningSha256 must be null or 32 upper-case hex pairs, AA:BB:...")
     return cfg
 
@@ -114,7 +114,7 @@ def write():
     receipt = RECEIPT.read_text(encoding="utf-8")
     old = next(c["candidateSha256"] for c in json.loads(receipt)["changes"] if c["path"] == "_headers")
     if hashlib.sha256(path.read_bytes()).hexdigest() != old:
-        raise SystemExit("_headers differs from its reviewed receipt; review that change first, nothing was written")
+        raise SystemExit("_headers differs from its reviewed receipt; review that change or take it back with git first")
     for name in (AASA, ASSETLINKS, PAGE):
         target = root / name
         if name in want:

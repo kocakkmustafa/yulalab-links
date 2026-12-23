@@ -23,7 +23,7 @@ KEY = ":".join(f"{n:02X}" for n in range(32))
 STATES = {"off": (None, None), "apple only": (TEAM, None), "android only": (None, KEY), "both": (TEAM, KEY)}
 AASA, ASSETLINKS = ".well-known/apple-app-site-association", ".well-known/assetlinks.json"
 PAGE = "lifeos/auth/confirm.html"
-REFUSED = [("team", value) for value in ("", "<TEAM>", "madeupteam", "MADEUPTEA", TEAM + "1", 0)] + [
+REFUSED = [("team", value) for value in ("", "<TEAM>", "madeupteam", "MADEUPTEA", TEAM + "1", 0, 1234567890)] + [
     ("key", value) for value in ("", "<PLAY_APP_SIGNING_SHA256>", KEY.lower(), KEY[:-3], KEY + ":00", KEY.replace(":", ""), [KEY])]
 
 

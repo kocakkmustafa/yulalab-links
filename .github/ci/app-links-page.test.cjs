@@ -10,7 +10,7 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const LOCALES=['tr','en','es-419','pt-BR','de','fr','ja','ar','it','ko','id','pl','hi','zh-Hans'];
 
 function open(search,languages=['en-US']){
-  const nodes={text:{},get:{},open:{hidden:true,href:'/'}};
+  const nodes={text:{},computer:{},get:{},open:{hidden:true,href:'/'}};
   const document={documentElement:{},getElementById:id=>nodes[id]};
   vm.runInNewContext(script,{window:{location:{search}},document,navigator:{languages},URLSearchParams});
   return {...nodes,root:document.documentElement};
@@ -44,13 +44,13 @@ test('14 languages: from the address first, then from the device, English otherw
     assert.equal(page.root.lang,code);
     assert.equal(page.root.dir,code==='ar'?'rtl':'ltr');
     assert.equal(page.get.href,'/?lang='+code+'#lifeos');
-    for(const text of [page.text.textContent,page.open.textContent,page.get.textContent,open('?lang='+code).text.textContent]){
+    for(const text of [page.text.textContent,page.computer.textContent,page.open.textContent,page.get.textContent,open('?lang='+code).text.textContent]){
       assert.ok(text,code);
       seen.add(text);
     }
     assert.ok(page.open.textContent.includes('LifeOS')&&page.get.textContent.includes('LifeOS'),code);
   }
-  assert.equal(seen.size,LOCALES.length*4,'no text is missing or shared');
+  assert.equal(seen.size,LOCALES.length*5,'no text is missing or shared');
   for(const [device,code] of [['de-AT','de'],['es-ES','es-419'],['pt-PT','pt-BR'],['zh-CN','zh-Hans'],['nl-NL','en']]){
     assert.equal(open('',[device]).root.lang,code);
   }
