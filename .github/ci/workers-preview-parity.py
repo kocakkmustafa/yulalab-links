@@ -248,12 +248,12 @@ def free_ports():
         return a.getsockname()[1], b.getsockname()[1]
 
 
-def on_worker(binary, change=None):
+def on_worker(binary, change=None, worker=workers_stage.PREVIEW):
     """Stage, optionally break the package or config, start a local Worker, compare under both host names."""
     tmp = Path(tempfile.mkdtemp(prefix="links-workers-parity-"))
     proc = None
     try:
-        package, cfg = tmp / "stage", workers_stage.load_config()
+        package, cfg = tmp / "stage", workers_stage.load_config(worker)
         workers_stage.stage(package)
         if change:
             change(package, cfg)
@@ -354,18 +354,32 @@ BREAKS = [
 def self_test(binary):
     if not __debug__:
         raise CannotRun("the self-test needs assertions (no python -O)")
-    good = workers_stage.load_config()
-    for extra in ({"main": "x.js"}, {"account_id": "0"}, {"routes": ["links.yulalab.com/*"]}, {"vars": {}},
-                  {"name": "yulalab-links"}, {"preview_urls": True}):
-        try:
-            workers_stage.check_config({**good, **extra})
-        except SystemExit:
-            continue
-        raise AssertionError(f"config with {extra} must be refused")
+    preview, production = workers_stage.PREVIEW, workers_stage.PRODUCTION
+    assert set(workers_stage.WORKERS) == {preview, production} == {"yulalab-links-preview", "yulalab-links"}
+    # Each Worker: every added key, the other Worker's name or address rule, and any third name is refused.
+    for name, other in ((preview, production), (production, preview)):
+        good = workers_stage.load_config(name)
+        for extra in ({"main": "x.js"}, {"account_id": "0"}, {"routes": ["links.yulalab.com/*"]}, {"route": "links.yulalab.com/*"},
+                      {"vars": {}}, {"name": other}, {"name": "yulalab-web"}, {"preview_urls": True},
+                      {"workers_dev": not good["workers_dev"]}, {"compatibility_date": "2026-12-02"},
+                      {"assets": {**good["assets"], "not_found_handling": "none"}}):
+            try:
+                workers_stage.check_config({**good, **extra}, name)
+            except SystemExit:
+                continue
+            raise AssertionError(f"{name}: config with {extra} must be refused")
+    # Production is the preview with another name and without the workers.dev address; nothing else.
+    assert workers_stage.load_config(production) == {**workers_stage.load_config(preview), "name": production, "workers_dev": False}
     clean, checks = on_worker(binary)
-    override = dict(os.environ, WRANGLER_CI_OVERRIDE_NAME="yulalab-links")
-    refused = subprocess.run(["sh", str(root / ".github/cloudflare/preview.sh"), "--dry-run"], env=override, capture_output=True, text=True)
-    assert refused.returncode == 2 and "yulalab-links-preview" in refused.stderr, "preview.sh must refuse another Worker name"
+    for script, name, other in ((["preview.sh"], preview, production), (["deploy.sh", "preview"], preview, production),
+                                (["deploy.sh", "production"], production, preview)):
+        command = ["sh", str(root / ".github/cloudflare" / script[0]), *script[1:], "--dry-run"]
+        for wrong in (other, "yulalab-web"):
+            refused = subprocess.run(command, env=dict(os.environ, WRANGLER_CI_OVERRIDE_NAME=wrong), capture_output=True, text=True)
+            assert refused.returncode == 2 and refused.stderr.rstrip().endswith(f"the Worker {name}"), f"{script} must refuse the Worker {wrong}"
+    for wrong in ([], ["yulalab-links"], ["production", "--force"], ["preview", "--dry-run", "x"]):
+        refused = subprocess.run(["sh", str(root / ".github/cloudflare/deploy.sh"), *wrong], capture_output=True, text=True)
+        assert refused.returncode == 2 and "usage" in refused.stderr, f"deploy.sh must refuse the arguments {wrong}"
     assert not clean, f"the unbroken package must be green: {clean[:3]}"
     assert {b[2] for b in BREAKS} == {"package", "status", "location", "header", "robots", "type", "content", "extra-header"}
     with ThreadPoolExecutor(3) as pool:
@@ -391,8 +405,11 @@ def main(argv):
         self_test(wrangler_bin())
         return 0
     elif not argv:
-        source = "local Worker"
-        diffs, checks = on_worker(wrangler_bin())
+        source, binary, diffs, checks = "local Worker, preview and production", wrangler_bin(), [], 0
+        for worker in workers_stage.WORKERS:  # both against the same Netlify package, byte for byte
+            found, count = on_worker(binary, worker=worker)
+            diffs += [(kind, f"{worker}: {where}", want, got) for kind, where, want, got in found]
+            checks += count
     else:
         raise CannotRun(__doc__)
     for kind, where, want, got in diffs:

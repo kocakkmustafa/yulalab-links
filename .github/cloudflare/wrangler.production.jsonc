@@ -1,0 +1,15 @@
+{
+  // YL-110: static-asset Worker for links.yulalab.com itself. No Worker code runs.
+  // Same package, same date and same asset rules as the preview (wrangler.jsonc); only the name and
+  // `workers_dev` differ, and workers_stage.py refuses every other difference.
+  // It has no address of its own: no route, no custom domain, no workers.dev address. The address is
+  // attached by hand on the day of the move, outside this file.
+  "name": "yulalab-links",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

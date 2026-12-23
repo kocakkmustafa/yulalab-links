@@ -1,6 +1,6 @@
 {
   // YL-034: static-asset Worker for the preview of links.yulalab.com. No Worker code runs.
-  // `assets.directory` is left out on purpose: preview.sh and workers-preview-parity.py pass the
+  // `assets.directory` is left out on purpose: deploy.sh and workers-preview-parity.py pass the
   // staged package (.github/ci/workers_stage.py) with --assets.
   // No main, binding, vars, account_id, route or custom domain (refused by workers_stage.py):
   // this file names no live address, only the workers.dev address, which answers with noindex.

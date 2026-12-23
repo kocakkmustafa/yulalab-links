@@ -103,13 +103,15 @@ Aynı paket, Worker kodu olmadan statik varlık olarak sunulur. Yapılandırma `
 
 - `workers_stage.py` Netlify paketini sahneler ve yalnız kopyaya Workers'ın Netlify gibi yanıt vermesi için gereken kuralları ekler: kısa yolların `/` ile biten biçimi, `/index.html` için 200, `*.workers.dev` adlarına bağlı `X-Robots-Tag: noindex, nofollow`.
 - `workers-preview-parity.py` gerçek bir yerel Worker'da her adresin durum kodunu, hedefini, başlıklarını, türünü ve baytlarını Netlify kurallarının belgelere dayalı modeliyle karşılaştırır; `--self-test` her fark türünü bozup kırmızı olduğunu kanıtlar; `--base https://<ad>.workers.dev` aynı denetimi gerçek önizlemeye yapar. Paket dışındaki depo dosyaları Workers'ta 404'tür; Netlify depo kökünü yayımladığından orada bu dosyalar için aynı yanıt beklenmez. İki yerel denetim CI'da hesapsız koşar.
-- `preview.sh` tek dağıtım komutudur; `--dry-run` hesapsız paketler, hiçbir şey yüklemez.
+- `deploy.sh <preview|production>` iki Worker'ın tek dağıtım yoludur; `--dry-run` hesapsız paketler, hiçbir şey yüklemez. `preview.sh` yalnız önizlemeye giden kısa biçimidir.
+- Yayın Worker'ı (YL-110) `wrangler.production.jsonc` içindedir: önizlemeyle aynı dosyalar ve kurallar, yalnız adı `yulalab-links` ve kendi adresi yoktur (`workers_dev` kapalı, rota ve alan adı yok). `workers_stage.py` yalnız bu iki adı ve bu iki biçimi kabul eder.
 
 ```bash
 (cd .github/cloudflare && npm ci --ignore-scripts)
 python3 .github/ci/workers-preview-parity.py
 python3 .github/ci/workers-preview-parity.py --self-test
 sh .github/cloudflare/preview.sh --dry-run
+sh .github/cloudflare/deploy.sh production --dry-run
 ```
 
 `.github/cloudflare/package.json` yalnız bu denetim ve önizleme için sabit sürümlü `wrangler` getirir; sitenin kendisinin bağımlılığı yoktur.

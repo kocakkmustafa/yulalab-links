@@ -1,4 +1,4 @@
-"""YL-034: stage the Cloudflare Workers preview package of the links site.
+"""YL-034, YL-110: stage the one Cloudflare Workers package of the links site (preview and production).
 
     python3 .github/ci/workers_stage.py <new directory outside the repository>
 
@@ -14,36 +14,40 @@ Standard library only; no network, no account.
 """
 from pathlib import Path
 import json
-import re
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[2]
-CONFIG = root / ".github/cloudflare/wrangler.jsonc"
+# The only two Workers: name -> (config file, answers on workers.dev).
+PREVIEW, PRODUCTION = "yulalab-links-preview", "yulalab-links"
+WORKERS = {PREVIEW: ("wrangler.jsonc", True), PRODUCTION: ("wrangler.production.jsonc", False)}
+COMPATIBILITY_DATE = "2026-12-01"  # one date for both, so that they answer alike
 NOINDEX = "noindex, nofollow"
 
 
-def check_config(cfg):
-    """Exact shape: any added key (main, route, account_id, vars, a binding ...) is refused."""
+def check_config(cfg, name=PREVIEW):
+    """Exact shape for that Worker: any added key (main, route, account_id, vars, a binding ...) is refused."""
+    file, workers_dev = WORKERS[name]
     expected = {
-        "name": "yulalab-links-preview",
-        "compatibility_date": cfg.get("compatibility_date"),
-        "workers_dev": True,
+        "name": name,
+        "compatibility_date": COMPATIBILITY_DATE,
+        "workers_dev": workers_dev,
         "preview_urls": False,
         "assets": {"not_found_handling": "404-page", "html_handling": "auto-trailing-slash"},
     }
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(cfg.get("compatibility_date"))) or cfg != expected:
-        raise SystemExit("wrangler.jsonc: only the preview shape is allowed (see workers_stage.py check_config)")
+    if cfg != expected:
+        raise SystemExit(f"{file}: only the shape of {name} is allowed (see workers_stage.py check_config)")
     return cfg
 
 
-def load_config():
-    lines = CONFIG.read_text(encoding="utf-8").splitlines()
-    return check_config(json.loads("\n".join(line for line in lines if not line.strip().startswith("//"))))
+def load_config(name=PREVIEW):
+    lines = (root / ".github/cloudflare" / WORKERS[name][0]).read_text(encoding="utf-8").splitlines()
+    return check_config(json.loads("\n".join(line for line in lines if not line.strip().startswith("//"))), name)
 
 
 def stage(target):
-    load_config()
+    for name in WORKERS:
+        load_config(name)
     subprocess.run([sys.executable, str(root / ".github/ci/netlify-contract.py"), str(target)],
                    check=True, stdout=subprocess.DEVNULL)
     rules = [line.split() for line in (target / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip()]
