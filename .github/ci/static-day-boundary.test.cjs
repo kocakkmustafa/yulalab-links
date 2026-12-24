@@ -46,5 +46,6 @@ test('a surface window closes exactly when the Istanbul day passes expiresAt (fa
 
 test('embedded fallback registry never reports a lapsed surface as current (code path is date-driven at runtime)', () => {
   assert.ok(/normaliseRegistry\(data, new Date\(\)\)/.test(hub));
-  assert.ok(/const asOf = siteDate\(now\);/.test(hub));
+  // The device date decides; only a clock before the day of the copy is lifted to that day.
+  assert.ok(/const deviceDate = siteDate\(now\);\n  const asOf = deviceDate < FALLBACK_REGISTRY_META\.verifiedAt \? FALLBACK_REGISTRY_META\.verifiedAt : deviceDate;/.test(hub));
 });

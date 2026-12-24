@@ -1,6 +1,6 @@
 {
   "generatedAt": "static",
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-23",
   "schema": {
     "version": 2,
     "notes": "asOf is the site-zone date (Europe/Istanbul) this file was generated for. For every claim whose expiresAt is before asOf, the exporter removes the narration: statementTr, statementEn, scopeTr and scopeEn are empty strings, figures and figureWords are removed, publishableAsPresentTense is false, presentation is \"withheld\" and withheldReason is \"verification-window-closed\"; id, claimState, source, owner, verifiedAt and expiresAt are kept. The file can go stale after asOf (a claim can lapse after the build): a consumer MUST NOT show a claim statement or figure when expiresAt < today (site zone) and must treat presentation \"withheld\" as no statement. CI (export-public-registry --check) fails when a claim lapsed after asOf while the file still carries its statement; fix: regenerate with `npm run export:registry` and commit. storeAddresses lists, per product and store, the addresses a store holds per language as read on verifiedAt: a field is {state:\"set\",url} (an address was read) or {state:\"empty\"} (the field was read and is empty). A record with notRead true means that store was not read at all (no languages, no version, no dates): it says nothing about whether the store has addresses, and a consumer must show neither \"available\" nor \"not available\" for it. In storeAddresses, a field is state set (an address), empty (read and empty) or notRecorded (a mail address, not a page); a consumer shows an address for set and nothing for the other two; a store with notRead true was not read."
@@ -146,8 +146,8 @@
           "statementEn": "The on-device database is encrypted with AES-256 (256-bit key, cryptographically secure generation); cloud sync is turned off in this release.",
           "evidenceKind": "source-code-verified",
           "source": "ventures/lifeos/app/lib/core/database/encryption_key_manager.dart + db_factory.dart + core/services/sync_enabled_provider.dart",
-          "scopeTr": "Şifreleme mekanizması ve anahtar üretimi; 'SQLCipher' adı artık literal kütüphane değil, sqlite3mc'nin SQLCipher-uyumlu modu (PRAGMA cipher='sqlcipher') — işlevsel olarak aynı, isimlendirme tarihsel.",
-          "scopeEn": "The encryption mechanism and key derivation; the name 'SQLCipher' no longer refers to that literal library but to sqlite3mc's SQLCipher-compatible mode (PRAGMA cipher='sqlcipher') — functionally the same, the naming is historical.",
+          "scopeTr": "Şifreleme mekanizması ve anahtar üretimi; 'SQLCipher' adı artık o kütüphanenin kendisi değil, sqlite3mc'nin SQLCipher-uyumlu modu (PRAGMA cipher='sqlcipher') — işlevsel olarak aynı, isimlendirme tarihsel.",
+          "scopeEn": "The encryption mechanism and key generation; the name 'SQLCipher' no longer refers to that literal library but to sqlite3mc's SQLCipher-compatible mode (PRAGMA cipher='sqlcipher') — functionally the same, the naming is historical.",
           "owner": "lifeos",
           "verifiedAt": "2026-11-14",
           "expiresAt": "2027-01-13"
