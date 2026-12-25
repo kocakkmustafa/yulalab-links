@@ -8,7 +8,7 @@
 <title>Yula Lab — Links</title>
 <meta name="description" content="Yula Lab product directory: product and store links with their verification status.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-f+ewhZ2GrmH6pIXmHwKzbbeUsYJk7N+OXnnjL3qpWk0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-7pPKprZEaiNIr7AYA40K6/OkP52w5E7LKdQNcSrK1rU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -1685,8 +1685,12 @@ function chosenLocale(){
   try { return canonicalLocale(localStorage.getItem(LOCALE_STORAGE_KEY)); } catch(e){ return null; }
 }
 // English until a language is chosen, whatever the browser says; the browser's language only gets the line below.
-function localeFromLocation(){ return chosenLocale() || DEFAULT_LOCALE; }
-let locale = localeFromLocation();
+let locale = chosenLocale() || DEFAULT_LOCALE;
+// An address of this visit that names no language keeps the one it was shown in, so "back" returns to it.
+const unnamedLocale = locale;
+function localeFromLocation(){
+  return new URLSearchParams(window.location.search).has('lang') ? chosenLocale() : unnamedLocale;
+}
 
 // UI-only preference; this origin stores independently from yulalab.com.
 const APPEARANCE_KEY = 'yula.appearance.v1';
@@ -1967,7 +1971,6 @@ function registryStatusHTML(){
 function changeLocale(value){
   const next = canonicalLocale(value);
   if(!next || next === locale) return;
-  if(!chosenLocale()) writeLocaleURL(false); // "back" returns to the language left here
   locale = next;
   try { localStorage.setItem(LOCALE_STORAGE_KEY,locale); } catch(e){ /* URL remains the shareable preference */ }
   writeLocaleURL(true);

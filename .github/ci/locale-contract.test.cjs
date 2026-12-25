@@ -102,7 +102,7 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
     fetch(url,options){requests.push({url,options});return fetchResult;},console};
   let code=inline;
   if(enabled)code=code.replace('var ENABLED = false;', 'var ENABLED = true;');
-  code=code.replace(/\}\)\(\);\s*$/,`globalThis.hub={get locale(){return locale;},L10N,SUPPORTED_LOCALES,canonicalLocale,localeFromLocation,localeFromBrowser,applyAppearance,appearanceHTML,changeLocale,siteUrl,languageHTML,holdingHTML,brandHTML,normaliseRegistry,normaliseProduct,applyRegistry,FALLBACK_REGISTRY,routeFromHash,refreshPages,registryStatusHTML,get state(){return registrySyncState;},get models(){return PRODUCT_MODELS;}};})();`);
+  code=code.replace(/\}\)\(\);\s*$/,`globalThis.hub={get locale(){return locale;},L10N,SUPPORTED_LOCALES,canonicalLocale,localeFromLocation,localeFromBrowser,navigate,applyAppearance,appearanceHTML,changeLocale,siteUrl,languageHTML,holdingHTML,brandHTML,normaliseRegistry,normaliseProduct,applyRegistry,FALLBACK_REGISTRY,routeFromHash,refreshPages,registryStatusHTML,get state(){return registrySyncState;},get models(){return PRODUCT_MODELS;}};})();`);
   vm.createContext(context);vm.runInContext(appearanceBoot,context,{timeout:1500});vm.runInContext(code,context,{timeout:1500});
   const hub=context.hub;
   function response(data,type='application/json',ok=true){resolveFetch({ok,status:ok?200:503,headers:{get(){return type;}},text(){return Promise.resolve(typeof data==='string'?data:JSON.stringify(data));}});}
@@ -274,8 +274,19 @@ test('the link of the line chooses like the menu; a new tab opens its address an
   assert.equal(here.prevented,true);assert.equal(b.hub.locale,'de');assert.equal(b.saved.get('yula.links.locale'),'de');
   assert.equal(b.location.search+b.location.hash,'?utm_source=fixture&lang=de#lifeos');assert.ok(b.pages.get('pg-lo').active);
   assert.equal(b.line.hidden,true);assert.equal(b.doc.documentElement.style.paddingBottom,'');assert.equal(b.doc.activeElement,b.app);
-  // "Back" returns to the English page that was left.
+  // "Back" returns to the English page that was left; the next page of the visit is German again.
   b.setLocation(b.historyEntries[0]);b.windowListeners.popstate.forEach(fn=>fn());assert.equal(b.hub.locale,'en');
+});
+
+test('"back" shows every page in the language it was left in',()=>{
+  const back=b=>{b.setLocation(b.historyEntries.pop());b.windowListeners.popstate.forEach(fn=>fn());};
+  // Two pages in English, then the menu, then back over both.
+  const b=offered({browserLanguages:['de']},'de');b.hub.navigate('ostinato');b.hub.changeLocale('ko');
+  back(b);assert.equal(b.hub.locale,'en');assert.ok(b.pages.get('pg-ostinato').active);
+  back(b);assert.equal(b.hub.locale,'en');assert.ok(b.pages.get('pg-lo').active);
+  // The line closed first: English is saved, the address still names nothing.
+  const closed=offered({browserLanguages:['de']},'de');closed.line.children[1].on.click();closed.hub.changeLocale('ko');
+  back(closed);assert.equal(closed.hub.locale,'en');
 });
 
 test('closing the line keeps English and is remembered; the menu ends it as well',()=>{
