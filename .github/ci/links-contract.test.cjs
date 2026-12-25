@@ -153,6 +153,84 @@ test('registry with a foreign or non-https store URL is refused as a whole (fail
   }
 });
 
+// A store address carries the number of the app. The right store with the number of another app is a wrong product.
+test('a store address with the number of another app is refused as a whole, whoever that app belongs to', async () => {
+  for (const [slug, kind, url] of [
+    ['lifeos', 'ios', 'https://apps.apple.com/app/id1'], ['lifeos', 'ios', 'https://apps.apple.com/app/id6794717868'],
+    ['lifeos', 'ios', 'https://apps.apple.com/app/id67715272331'], ['lifeos', 'ios', 'https://apps.apple.com/developer/id6771527233'],
+    ['lifeos', 'ios', 'https://apps.apple.com/app/id1?x=/app/id6771527233'], ['lifeos', 'ios', 'https://apps.apple.com/'],
+    ['lifeos', 'ios', 'https://apps.apple.com:8443/app/id6771527233'],
+    ['ostinato', 'ios', 'https://apps.apple.com/app/id6771527233'], ['braavolabs', 'ios', 'https://apps.apple.com/us/app/braavolabs/id6771527233'],
+    ['lifeos', 'android', 'https://play.google.com/store/apps/details?id=com.example.other'],
+    ['lifeos', 'android', 'https://play.google.com/store/apps/details?id=com.example.other&id=com.mustafakaankocak.lifeos'],
+    ['lifeos', 'android', 'https://play.google.com/store/apps/developer?id=com.mustafakaankocak.lifeos']]) {
+    const data = clone(), s = data.products.find(x => x.slug === slug).surfaces.find(x => x.kind === kind);
+    s.url = url; s.status = 'live';
+    const b = boot(); b.response(data); await flush();
+    assert.equal(b.hub.state, 'fallback', url);
+    assert.deepEqual(renderedStores(b.hub), expectedStores(registry, TODAY), url);
+  }
+});
+
+test('a closed test of the Play store never becomes a public store link', async () => {
+  const data = clone(), s = data.products.find(x => x.slug === 'lifeos').surfaces.find(x => x.kind === 'android');
+  Object.assign(s, {url: 'https://play.google.com/apps/testing/com.mustafakaankocak.lifeos', status: 'live', verifiedAt: TODAY, expiresAt: day(TODAY, 30)});
+  const b = boot(); b.response(data); await flush();
+  assert.equal(b.hub.state, 'fallback');
+  assert.ok(!Object.values(renderedStores(b.hub)).some(url => /testing/.test(url || '')));
+});
+
+test('the same app under another country, name or language of the store is still accepted', async () => {
+  for (const [slug, kind, url] of [['lifeos', 'ios', 'https://apps.apple.com/tr/app/lifeos-personal-life-tracker/id6771527233'],
+    ['lifeos', 'ios', 'https://apps.apple.com/app/id6771527233?l=tr'], ['ostinato', 'ios', 'https://apps.apple.com/de/app/id6794717868'],
+    ['lifeos', 'ios', 'https://apps.apple.com/US/app/id6771527233/'],
+    ['lifeos', 'android', 'https://play.google.com/store/apps/details?id=com.mustafakaankocak.lifeos&hl=tr']]) {
+    const data = clone(), s = data.products.find(x => x.slug === slug).surfaces.find(x => x.kind === kind);
+    Object.assign(s, {url, status: 'live', verifiedAt: TODAY, expiresAt: day(TODAY, 30)});
+    const b = boot(); b.response(data); await flush();
+    assert.equal(b.hub.state, 'network', url);
+    assert.equal(renderedStores(b.hub)[`${slug}/${kind}`], url);
+  }
+});
+
+/* ---------- a wrong clock, a product that is gone ---------- */
+test('a device clock before the day of the copy still opens the page, with the same store links as on that day', async () => {
+  for (const clock of [`${day(TODAY, -1)}T09:00:00Z`, '2026-12-03T09:00:00Z', '2020-01-01T00:00:00Z', '1970-01-01T00:00:00Z']) {
+    const b = boot({clock, hash: '#lifeos'});
+    assert.deepEqual(b.active(), ['pg-lo'], clock);
+    assert.deepEqual(renderedStores(b.hub), expectedStores(registry, TODAY), clock);
+    b.response(clone()); await flush();
+    assert.equal(b.hub.state, 'network', clock);
+    assert.deepEqual(b.active(), ['pg-lo'], clock);
+  }
+});
+
+test('with a clock that stands too early, the day of the read registry decides what has expired and what is new', async () => {
+  const late = day(LAST, 9);
+  for (const clock of ['2020-01-01T00:00:00Z', IN_WINDOW]) {
+    // Everything in it ended before its own day: no store link is shown as current any more.
+    const old = boot({clock}); old.response({...clone(), asOf: late}); await flush();
+    assert.equal(old.hub.state, 'network', clock);
+    assert.deepEqual(Object.values(renderedStores(old.hub)).filter(Boolean), [], clock);
+    // An entry newer than the copy is taken, so a store link that was withdrawn goes away.
+    const data = {...clone(), asOf: day(TODAY, 3)}, p = data.products.find(x => x.slug === 'ostinato');
+    p.updatedAt = data.asOf; p.surfaces = p.surfaces.filter(s => s.kind !== 'ios');
+    const b = boot({clock}); b.response(data); await flush();
+    assert.equal(b.hub.state, 'network', clock);
+    assert.ok(!renderedStores(b.hub)['ostinato/ios'], clock);
+  }
+});
+
+test('going back to a product that was archived meanwhile ends on the hub, address and page agree', async () => {
+  const data = clone(); data.products.find(p => p.slug === 'choreia').lifecycle = 'archived';
+  const b = boot({hash: '#ostinato'}); b.response(data); await flush();
+  assert.equal(b.hub.state, 'network');
+  assert.deepEqual(b.active(), ['pg-ostinato']);
+  b.setHash('#choreia');
+  assert.deepEqual(b.active(), ['pg-holding']);
+  assert.equal(b.location.hash, '');
+});
+
 /* ---------- 3. no fake store button ---------- */
 // The clock above follows the registry, so a wrong date in it must be caught here: no verification lasts longer than 60 days.
 test('every surface was verified by asOf, is still valid the day after, and lasts at most 60 days', () => {
