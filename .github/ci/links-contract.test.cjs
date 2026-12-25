@@ -172,6 +172,14 @@ test('a store address with the number of another app is refused as a whole, whoe
   }
 });
 
+test('a closed test of the Play store never becomes a public store link', async () => {
+  const data = clone(), s = data.products.find(x => x.slug === 'lifeos').surfaces.find(x => x.kind === 'android');
+  Object.assign(s, {url: 'https://play.google.com/apps/testing/com.mustafakaankocak.lifeos', status: 'live', verifiedAt: TODAY, expiresAt: day(TODAY, 30)});
+  const b = boot(); b.response(data); await flush();
+  assert.equal(b.hub.state, 'fallback');
+  assert.ok(!Object.values(renderedStores(b.hub)).some(url => /testing/.test(url || '')));
+});
+
 test('the same app under another country, name or language of the store is still accepted', async () => {
   for (const [slug, kind, url] of [['lifeos', 'ios', 'https://apps.apple.com/tr/app/lifeos-personal-life-tracker/id6771527233'],
     ['lifeos', 'ios', 'https://apps.apple.com/app/id6771527233?l=tr'], ['ostinato', 'ios', 'https://apps.apple.com/de/app/id6794717868'],
