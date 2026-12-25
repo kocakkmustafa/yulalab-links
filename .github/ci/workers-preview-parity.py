@@ -126,6 +126,45 @@ def expectations():
     return out + [("HEAD", path, *rows[path]) for path in ("/", "/robots.txt", "/lifeos", "/bf", "/" + app_links.AASA, "/" + app_links.ASSETLINKS)]
 
 
+def staged_types(package):
+    """path -> the Content-Type the staged `_headers` sets by itself (None: no rule), read as Workers reads it:
+    blocks of one address are one rule, rules apply in byte order, `!` goes first, a second value is joined."""
+    rules, rule = {}, None
+    for line in filter(str.strip, (package / "_headers").read_text(encoding="utf-8").splitlines()):
+        if not line.startswith(" "):
+            rule = rules.setdefault(line.strip(), {"unset": False, "set": []})
+        elif line.strip().lower() == "! content-type":
+            rule["unset"] = True
+        elif line.strip().lower().startswith("content-type:"):
+            rule["set"].append(line.split(":", 1)[1].strip())
+    ordered = sorted(((a, r) for a, r in rules.items() if r["unset"] or r["set"]), key=lambda pair: pair[0].encode())
+    for address, _rule in ordered:  # an exact address or one `*` at the end: all that this reader knows
+        assert address.startswith("/") and "*" not in address[:-1] and ":" not in address, f"unknown form: {address}"
+
+    def of(path):
+        values = []
+        for address, rule in ordered:
+            if path == address or (address.endswith("*") and path.startswith(address[:-1])):
+                values = ([] if rule["unset"] else values) + rule["set"]
+        return ", ".join(values) or None
+    return of
+
+
+def type_rule_diffs(package):
+    """Cloudflare answers without a charset, the local Worker adds one: local answers alone cannot show that a rule
+    is missing (green here, 79 differences on the first real preview). So every type must come from our own rules."""
+    of, diffs = staged_types(package), []
+    for method, path, _status, _target, file in expectations():
+        want, got = TYPES[file] if file else None, of(urlsplit(path).path)
+        if got != want:
+            diffs.append(("type", f"rule for {method} {path}", want, got))
+    lines = (package / "_headers").read_text(encoding="utf-8").splitlines()
+    count, longest = sum(bool(line) and not line.startswith(" ") for line in lines), max(map(len, lines))
+    if count > 100 or longest > 2000:  # Cloudflare's limits; wrangler only warns and leaves the rest out
+        diffs.append(("package", "_headers", "at most 100 rules, 2000 characters a line", f"{count} rules, {longest} characters"))
+    return diffs
+
+
 def package_diffs(package):
     """The staged package holds exactly the known files and rules, also those no request would find."""
     diffs = []
@@ -138,7 +177,7 @@ def package_diffs(package):
     staged = sorted(line.split() for line in (package / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip())
     if staged != rules:
         diffs.append(("package", "_redirects", [r for r in rules if r not in staged], [r for r in staged if r not in rules]))
-    return diffs
+    return diffs + type_rule_diffs(package)
 
 
 def ask(base, method, path, name=None, extra=None):
@@ -344,6 +383,11 @@ BREAKS = [
      "robots", f"[{LIVE_NAME}] GET /"),
     ("another content type", append("_headers", "\n/robots.txt\n  ! Content-Type\n  Content-Type: text/html\n"),
      "type", "GET /robots.txt"),
+    ("no rule names the type of a page", edit("_headers", f"/*\n  Content-Type: {workers_stage.HTML}\n", ""), "type", "rule for GET /"),
+    ("the rule names another charset", edit("_headers", workers_stage.HTML, "text/html; charset=iso-8859-9"), "type", "GET /"),
+    ("a redirect gets a type", edit("_headers", "/lo\n  ! Content-Type\n", ""), "type", "GET /lo"),
+    ("too many header rules", append("_headers", "".join(f"/x{n}\n  X-Frame-Options: DENY\n" for n in range(100))),
+     "package", "_headers"),
     ("one byte more", append("index.html", "\n"), "content", "GET /"),
     ("no 404 page", not_found("none"), "content", "GET /bf"),
     ("an unexpected header", edit("_headers", "/*\n", "/*\n  Access-Control-Allow-Origin: *\n"),
