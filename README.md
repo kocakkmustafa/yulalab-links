@@ -49,6 +49,13 @@ source registry SHA-256: 149393565495d878b5996ba8d9507740ac064e12d82dcdf974f21d8
 - JavaScript kapalıyken güvenli Yula Lab ürün sayfaları, snapshot tarihi ve hash görünür. Offline/fetch-failure durumunda aynı deterministic renderer fallback snapshot'ını kullanır.
 - `prefers-reduced-motion`, 320 px tek-sütun davranışı, görünür focus ve ana içerik landmark'ı desteklenir.
 
+## Dil
+
+- Dil yazmayan adres, tarayıcı ne derse desin İngilizcedir. Seçim sırası: adresteki `?lang=`, sonra saklanan seçim (`yula.links.locale`), sonra İngilizce. Hiçbir şey seçilmemişse adrese bir şey yazılmaz.
+- Tarayıcısı diğer 13 dilden birini isteyen ziyaretçi alt kenarda kendi dilinde tek satır görür: bağlantı o dili seçer, düğme İngilizcede bırakır; ikisi de menüdeki seçim gibi hatırlanır. Kimse kendiliğinden başka dile gönderilmez. Cümleler yulalab.com ile aynıdır.
+- JavaScript kapalıyken İngilizce liste başta ve açıktır. `404.html` önce İngilizce, sonra Türkçedir.
+- yulalab.com bağlantıları dili her zaman adıyla taşır (`/en/…`, `/tr/…`); böylece sitenin hangi sürümü yayında olursa olsun doğru dile gider.
+
 ## Gömülü kayıt üretimi
 
 Gömülü yedek kayıt, `<noscript>` ürün listeleri (14 dil) ve CSP `script-src` özetleri tek adımda üretilir:

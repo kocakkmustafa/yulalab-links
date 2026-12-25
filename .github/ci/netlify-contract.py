@@ -92,7 +92,7 @@ script_hash = script_hashes[0] if len(script_hashes) == 1 else script_hashes
 missing = (root / "404.html").read_text(encoding="utf-8")
 assert '<meta name="robots" content="noindex">' in missing
 assert not re.search(r"<script|<link|<img|<iframe|<form|@import|url\(|https?:|http-equiv|\son\w+=", missing, re.I), "404.html must stay self-contained"
-assert set(re.findall(r'href="([^"]*)"', missing)) == {"/", "/?lang=en"}, "404.html links only to the hub"
+assert set(re.findall(r'href="([^"]*)"', missing)) == {"/", "/?lang=tr"}, "404.html links only to the hub"
 
 assert not app_links.differences(), "app link files differ from app-links.json"
 files = ("index.html", "404.html", "_headers", "_redirects", "robots.txt", "sitemap.xml", *app_links.served())
