@@ -48,20 +48,22 @@ class Parser(HTMLParser):
 p=Parser();p.feed(source);p.close()
 assert len(p.ids)==len(set(p.ids))
 assert {'app','noscript-title'}<=set(p.ids)
-assert p.html['lang']=='tr' and p.html['dir']=='ltr'
-assert '<title>'+catalogue['tr']['ui']['title']+'</title>' in source
+assert p.html['lang']=='en' and p.html['dir']=='ltr'
+assert '<title>'+catalogue['en']['ui']['title']+'</title>' in source
 for name in ['description','og:description','twitter:description']:
-    assert any(m.get('name',m.get('property'))==name and m.get('content')==catalogue['tr']['ui']['description'] for m in p.meta)
+    assert any(m.get('name',m.get('property'))==name and m.get('content')==catalogue['en']['ui']['description'] for m in p.meta)
 # The card of a shared link: title, text and picture (YL-038).
-for name,want in [('og:title',catalogue['tr']['ui']['title']),('twitter:title',catalogue['tr']['ui']['title']),
+for name,want in [('og:title',catalogue['en']['ui']['title']),('twitter:title',catalogue['en']['ui']['title']),
                   ('og:image','https://yulalab.com/brand/yulalab-banner.png'),('twitter:image','https://yulalab.com/brand/yulalab-banner.png')]:
     assert [m.get('content') for m in p.meta if m.get('name',m.get('property'))==name]==[want], name
-assert [d['attributes']['lang'] for d in p.details]==locales
+# English is the language of an address that names none: its list stands first and open.
+shown=['en']+[code for code in locales if code!='en']
+assert [d['attributes']['lang'] for d in p.details]==shown
 assert p.noscript_count==1
 assert sum('open' in d['attributes'] for d in p.details)==1
 assert 'open' in p.details[0]['attributes']
 product_link_cells=0
-for code,d in zip(locales,p.details):
+for code,d in zip(shown,p.details):
     c=catalogue[code];base='https://yulalab.com/'+code
     assert d['attributes']['dir']==('rtl' if code=='ar' else 'ltr')
     assert c['dir']==d['attributes']['dir']
@@ -90,8 +92,9 @@ assert product_link_cells==98
 assert sum(len(copy['ui']) for copy in catalogue.values())==574
 alternates=[m['content'] for m in p.meta if m.get('property')=='og:locale:alternate']
 assert len(alternates)==13 and len(set(alternates))==13
-assert set(alternates)=={catalogue[code]['og'] for code in locales if code!='tr'}
-assert catalogue['tr']['og'] not in alternates
+assert set(alternates)=={catalogue[code]['og'] for code in locales if code!='en'}
+assert catalogue['en']['og'] not in alternates
+assert [m['content'] for m in p.meta if m.get('property')=='og:locale']==[catalogue['en']['og']]
 
 # HTMLParser preserves raw script text, including whitespace, without executing
 # either script. Each transport must permit exactly those two byte digests.

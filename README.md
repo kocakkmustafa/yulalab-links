@@ -49,6 +49,13 @@ source registry SHA-256: 104f3aa1f7b065e3c0c160f155e03f7939cdf77a6146a2a72a94fce
 - JavaScript kapalıyken güvenli Yula Lab ürün sayfaları, snapshot tarihi ve hash görünür. Offline/fetch-failure durumunda aynı deterministic renderer fallback snapshot'ını kullanır.
 - `prefers-reduced-motion`, 320 px tek-sütun davranışı, görünür focus ve ana içerik landmark'ı desteklenir.
 
+## Dil
+
+- Dil yazmayan adres, tarayıcı ne derse desin İngilizcedir. Seçim sırası: adresteki `?lang=`, sonra saklanan seçim (`yula.links.locale`), sonra İngilizce. Hiçbir şey seçilmemişse adrese bir şey yazılmaz.
+- Tarayıcısı diğer 13 dilden birini isteyen ziyaretçi alt kenarda kendi dilinde tek satır görür: bağlantı o dili seçer, düğme İngilizcede bırakır; ikisi de menüdeki seçim gibi hatırlanır. Kimse kendiliğinden başka dile gönderilmez. Cümleler yulalab.com ile aynıdır.
+- JavaScript kapalıyken İngilizce liste başta ve açıktır. `404.html` önce İngilizce, sonra Türkçedir.
+- yulalab.com bağlantıları dili her zaman adıyla taşır (`/en/…`, `/tr/…`); böylece sitenin hangi sürümü yayında olursa olsun o dile gider. Tek istisna: sitede başka bir dil seçmiş olan, `/en/…` bağlantısından da kendi seçtiği dile varır.
+
 ## Gömülü kayıt üretimi
 
 Gömülü yedek kayıt, `<noscript>` ürün listeleri (14 dil) ve CSP `script-src` özetleri tek adımda üretilir:
@@ -102,6 +109,7 @@ python3 -m http.server 3300 --bind 127.0.0.1
 Aynı paket, Worker kodu olmadan statik varlık olarak sunulur. Yapılandırma `.github/cloudflare/wrangler.jsonc`: hesap, adres, bağlama ve Worker kodu içermez; `workers_stage.py` başka anahtarı reddeder.
 
 - `workers_stage.py` Netlify paketini sahneler ve yalnız kopyaya Workers'ın Netlify gibi yanıt vermesi için gereken kuralları ekler: kısa yolların `/` ile biten biçimi, `/index.html` için 200, `*.workers.dev` adlarına bağlı `X-Robots-Tag: noindex, nofollow`.
+- Sahnedeki `_headers` her adresin `Content-Type` başlığını kendisi yazar, çünkü Cloudflare yanıtta karakter kümesini belirtmez (bkz. `workers_stage.py`); türü bilinmeyen yeni bir dosya sahnelemeyi durdurur.
 - `workers-preview-parity.py` gerçek bir yerel Worker'da her adresin durum kodunu, hedefini, başlıklarını, türünü ve baytlarını Netlify kurallarının belgelere dayalı modeliyle karşılaştırır; `--self-test` her fark türünü bozup kırmızı olduğunu kanıtlar; `--base https://<ad>.workers.dev` aynı denetimi gerçek önizlemeye yapar. Paket dışındaki depo dosyaları Workers'ta 404'tür; Netlify depo kökünü yayımladığından orada bu dosyalar için aynı yanıt beklenmez. İki yerel denetim CI'da hesapsız koşar.
 - `deploy.sh <preview|production>` iki Worker'ın tek dağıtım yoludur; `--dry-run` hesapsız paketler, hiçbir şey yüklemez. `preview.sh` yalnız önizlemeye giden kısa biçimidir.
 - Yayın Worker'ı (YL-110) `wrangler.production.jsonc` içindedir: önizlemeyle aynı dosyalar ve kurallar, yalnız adı `yulalab-links` ve kendi adresi yoktur (`workers_dev` kapalı, rota ve alan adı yok). `workers_stage.py` yalnız bu iki adı ve bu iki biçimi kabul eder.
@@ -123,7 +131,7 @@ Telefon, `/lifeos/auth/` ile başlayan bir bağlantıyı tarayıcı yerine uygul
 - Değerlerin tek yeri `.github/ci/app-links.json` dosyasıdır. `null` olan değerin dosyası hiç yoktur ve adresi 404 verir; yarım dosya oluşamaz. İkisi de `null` iken özellik kapalıdır.
 - `playAppSigningSha256`, Play Console'daki **uygulama imzalama anahtarı** sertifikasının SHA-256 değeridir; yükleme anahtarı ya da hata ayıklama anahtarı değildir.
 - Açmak ya da kapatmak: değeri yaz (ya da `null` yap), üreticiyi koş, çıkan her dosyayı birlikte commit'le. `_headers`, CSP özeti ve `_headers` makbuzu birlikte yenilenir.
-- Dosyalardan biri açıkken uygulaması olmayan telefon için `/lifeos/auth/confirm` sayfası da sunulur (14 dil; kaynağı `.github/app-links/confirm.html`).
+- Dosyalardan biri açıkken uygulaması olmayan telefon için `/lifeos/auth/confirm` sayfası da sunulur (14 dil; adreste `lang` yoksa İngilizce ve ziyaretçinin dilinde tek satır; kaynağı `.github/app-links/confirm.html`).
 - `app-links-states.py` kapalı, yalnız Apple, yalnız Android ve ikisi açık durumlarını uydurma değerlerle depo kopyasında kurar; bütün sözleşmeler her durumda yeşil olmalıdır. `--worker` aynı durumları gerçek bir yerel Worker'da sorar.
 
 ```bash

@@ -65,8 +65,11 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
     get innerHTML(){return this.text;}
   };
   const rootClasses=new Set();
-  doc={documentElement:{lang:'tr',dir:'ltr',dataset:{},style:{},classList:{toggle(name,on){if(on)rootClasses.add(name);else rootClasses.delete(name);},contains:name=>rootClasses.has(name)}},title:'Yula Lab — Links',activeElement:null,
-    getElementById(id){return id==='app'?app:pages.get(id)||null;},
+  // The line in the visitor's language: a link and a button, both without anything until the page fills them.
+  function lineNode(){return {attrs:{},on:{},textContent:'',setAttribute(k,v){this.attrs[k]=v;},addEventListener(name,fn){this.on[name]=fn;}};}
+  const line=Object.assign(lineNode(),{hidden:true,offsetHeight:45,children:[lineNode(),lineNode()]});
+  doc={documentElement:{lang:'en',dir:'ltr',dataset:{},style:{},classList:{toggle(name,on){if(on)rootClasses.add(name);else rootClasses.delete(name);},contains:name=>rootClasses.has(name)}},title:'Yula Lab — Links',activeElement:null,
+    getElementById(id){return id==='app'?app:id==='read-here'?line:pages.get(id)||null;},
     querySelector(selector){
       if(selector==='.page.active') return [...pages.values()].find(p=>p.active)||null;
       if(!metas.has(selector))metas.set(selector,{content:''});
@@ -99,12 +102,12 @@ function boot({locale='tr', stored=null, storedAppearance=null, blockedStorage=f
     fetch(url,options){requests.push({url,options});return fetchResult;},console};
   let code=inline;
   if(enabled)code=code.replace('var ENABLED = false;', 'var ENABLED = true;');
-  code=code.replace(/\}\)\(\);\s*$/,`globalThis.hub={get locale(){return locale;},L10N,SUPPORTED_LOCALES,canonicalLocale,localeFromLocation,localeFromBrowser,applyAppearance,appearanceHTML,changeLocale,siteUrl,languageHTML,holdingHTML,brandHTML,normaliseRegistry,normaliseProduct,applyRegistry,FALLBACK_REGISTRY,routeFromHash,refreshPages,registryStatusHTML,get state(){return registrySyncState;},get models(){return PRODUCT_MODELS;}};})();`);
+  code=code.replace(/\}\)\(\);\s*$/,`globalThis.hub={get locale(){return locale;},L10N,SUPPORTED_LOCALES,canonicalLocale,localeFromLocation,localeFromBrowser,navigate,applyAppearance,appearanceHTML,changeLocale,siteUrl,languageHTML,holdingHTML,brandHTML,normaliseRegistry,normaliseProduct,applyRegistry,FALLBACK_REGISTRY,routeFromHash,refreshPages,registryStatusHTML,get state(){return registrySyncState;},get models(){return PRODUCT_MODELS;}};})();`);
   vm.createContext(context);vm.runInContext(appearanceBoot,context,{timeout:1500});vm.runInContext(code,context,{timeout:1500});
   const hub=context.hub;
   function response(data,type='application/json',ok=true){resolveFetch({ok,status:ok?200:503,headers:{get(){return type;}},text(){return Promise.resolve(typeof data==='string'?data:JSON.stringify(data));}});}
   if(network==='reject')rejectFetch(Error('synthetic offline'));
-  return {hub,doc,nav:context.navigator,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
+  return {hub,doc,line,nav:context.navigator,app,pages,metas,alternatives,requests,beacons,sessionReads,writes,historyEntries,historyWrites,scrolls,saved,session,listeners,windowListeners,response,storage,
     dispatchChange(target){for(const fn of listeners.change||[])fn({target});},
     dispatchDocument(name){for(const fn of listeners[name]||[])fn({});},
     sent(){return Promise.all(beacons.map(async item=>JSON.parse(await item.body.text())));},
@@ -213,28 +216,101 @@ test('URL choice wins, aliases normalize, unknown input and blocked storage rema
   assert.equal(boot({locale:'de',stored:'ar'}).hub.locale,'de');
   assert.equal(boot({search:'?lang=PT-br'}).hub.locale,'pt-BR');
   const preference=boot({search:'?utm_source=fixture',stored:'ja'});assert.equal(preference.hub.locale,'ja');assert.equal(preference.location.searchParams.get('lang'),'ja');
-  assert.equal(boot({search:'?lang=xx',stored:'ar'}).hub.locale,'tr');
+  assert.equal(boot({search:'?lang=xx',stored:'ar'}).hub.locale,'en');
   const blocked=boot({blockedStorage:true});blocked.hub.changeLocale('ar');assert.equal(blocked.hub.locale,'ar');assert.equal(blocked.location.searchParams.get('lang'),'ar');
   blocked.hub.changeLocale('unsupported');assert.equal(blocked.hub.locale,'ar');
 });
 
-test('URL, saved preference and ordered browser preferences have distinct precedence',()=>{
+// What the browser asks for never moves anybody: the page stays English, its address stays as it is, and one line offers.
+function offered(options,expected){
+  const b=boot({search:'?utm_source=fixture',...options}),[link,close]=b.line.children;
+  assert.equal(b.hub.locale,'en');assert.equal(b.doc.documentElement.lang,'en');assert.equal(b.location.search,'?utm_source=fixture');
+  assert.equal(b.historyWrites.length,0);assert.equal(b.writes.length,0);
+  assert.equal(b.line.hidden,expected===null);
+  if(expected===null){assert.equal(b.doc.documentElement.style.paddingBottom,undefined);return b;}
+  assert.equal(b.line.lang,expected);assert.equal(link.lang,expected);assert.equal(link.hreflang,expected);
+  assert.equal(b.line.dir,expected==='ar'?'rtl':'ltr');
+  assert.ok(link.textContent.trim());assert.equal(b.line.attrs['aria-label'],link.textContent);assert.ok(close.attrs['aria-label'].trim());
+  assert.equal(link.href,'/?utm_source=fixture&lang='+expected+'#lifeos');
+  assert.equal(b.doc.documentElement.style.paddingBottom,'45px');
+  return b;
+}
+const click=(extra={})=>({prevented:false,preventDefault(){this.prevented=true;},...extra});
+
+test('URL and saved preference choose; ordered browser preferences only offer',()=>{
   assert.equal(boot({search:'?lang=pl',stored:'ar',browserLanguages:['ja-JP']}).hub.locale,'pl');
   assert.equal(boot({search:'',stored:'ko',browserLanguages:['ja-JP']}).hub.locale,'ko');
-  assert.equal(boot({search:'',stored:'unknown',browserLanguages:['xx-YY','fr-CA','de-DE']}).hub.locale,'fr');
-  assert.equal(boot({search:'',blockedStorage:true,browserLanguages:['pt-PT']}).hub.locale,'pt-BR');
-  assert.equal(boot({search:'?lang=unknown',stored:'ko',browserLanguages:['ja-JP']}).hub.locale,'tr');
-  assert.equal(boot({search:'?lang=',stored:'ko',browserLanguages:['ja-JP']}).hub.locale,'tr');
-  const b=boot({search:'?utm_source=fixture',browserLanguages:['es-MX']});
-  assert.equal(b.hub.locale,'es-419');assert.equal(b.location.searchParams.get('lang'),'es-419');
-  assert.equal(b.location.searchParams.get('utm_source'),'fixture');assert.equal(b.writes.length,0);
+  offered({stored:'unknown',browserLanguages:['xx-YY','fr-CA','de-DE']},'fr');
+  offered({blockedStorage:true,browserLanguages:['pt-PT']},'pt-BR');
+  assert.equal(boot({search:'?lang=unknown',stored:'ko',browserLanguages:['ja-JP']}).hub.locale,'en');
+  assert.equal(boot({search:'?lang=',stored:'ko',browserLanguages:['ja-JP']}).hub.locale,'en');
+  offered({browserLanguages:['es-MX']},'es-419');
+});
+
+test('an address without a language is English, whatever the browser asks for',()=>{
+  for(const code of locales){
+    const b=boot({search:'',hash:'',browserLanguages:[code]});
+    assert.equal(b.hub.locale,'en',code);assert.equal(b.location.href,'https://links.yulalab.com/',code);
+    assert.equal(b.line.hidden,code==='en',code);
+    assert.equal(b.metas.get('meta[property="og:url"]').content,'https://links.yulalab.com/');
+  }
+});
+
+test('the line offers every other language in its own words, and nobody who chose or reads English sees it',()=>{
+  const words=new Set();
+  for(const code of locales.slice(2).concat('tr'))words.add(offered({browserLanguages:[code]},code).line.children[0].textContent);
+  assert.equal(words.size,13);
+  offered({browserLanguages:['en-GB','de']},null);offered({browserLanguages:['nl','sv']},null);
+  for(const options of [{search:'?lang=en'},{search:'?lang=fr'},{search:'',stored:'en'},{search:'',stored:'ja'}]){
+    assert.equal(boot({...options,browserLanguages:['de']}).line.hidden,true,JSON.stringify(options));
+  }
+});
+
+test('the link of the line chooses like the menu; a new tab opens its address and leaves this page alone',()=>{
+  const b=offered({browserLanguages:['de-DE']},'de'),link=b.line.children[0];
+  const tab=click({metaKey:true});link.on.click(tab);
+  assert.equal(tab.prevented,false);assert.equal(b.hub.locale,'en');assert.equal(b.line.hidden,false);
+  const here=click();link.on.click(here);
+  assert.equal(here.prevented,true);assert.equal(b.hub.locale,'de');assert.equal(b.saved.get('yula.links.locale'),'de');
+  assert.equal(b.location.search+b.location.hash,'?utm_source=fixture&lang=de#lifeos');assert.ok(b.pages.get('pg-lo').active);
+  assert.equal(b.line.hidden,true);assert.equal(b.doc.documentElement.style.paddingBottom,'');assert.equal(b.doc.activeElement,b.app);
+  // "Back" returns to the English page that was left; the next page of the visit is German again.
+  b.setLocation(b.historyEntries[0]);b.windowListeners.popstate.forEach(fn=>fn());assert.equal(b.hub.locale,'en');
+});
+
+test('"back" shows every page in the language it was left in',()=>{
+  const back=b=>{b.setLocation(b.historyEntries.pop());b.windowListeners.popstate.forEach(fn=>fn());};
+  // Two pages in English, then the menu, then back over both.
+  const b=offered({browserLanguages:['de']},'de');b.hub.navigate('ostinato');b.hub.changeLocale('ko');
+  back(b);assert.equal(b.hub.locale,'en');assert.ok(b.pages.get('pg-ostinato').active);
+  back(b);assert.equal(b.hub.locale,'en');assert.ok(b.pages.get('pg-lo').active);
+  // The line closed first: English is saved, the address still names nothing.
+  const closed=offered({browserLanguages:['de']},'de');closed.line.children[1].on.click();closed.hub.changeLocale('ko');
+  back(closed);assert.equal(closed.hub.locale,'en');
+});
+
+test('closing the line keeps English and is remembered; the menu ends it as well',()=>{
+  const b=offered({browserLanguages:['ar']},'ar');b.line.children[1].on.click();
+  assert.equal(b.line.hidden,true);assert.equal(b.hub.locale,'en');assert.deepEqual(b.writes,[['yula.links.locale','en']]);
+  assert.equal(b.doc.activeElement,b.app);assert.equal(b.location.search,'?utm_source=fixture');
+  assert.equal(boot({search:'',stored:b.saved.get('yula.links.locale'),browserLanguages:['ar']}).line.hidden,true);
+  const blocked=offered({blockedStorage:true,browserLanguages:['ar']},'ar');blocked.line.children[1].on.click();assert.equal(blocked.line.hidden,true);
+  const menu=offered({browserLanguages:['ar']},'ar');menu.hub.changeLocale('ko');assert.equal(menu.line.hidden,true);
+});
+
+test('the link of the line follows the product page that is open',()=>{
+  const b=offered({browserLanguages:['pl']},'pl');
+  b.setLocation('/?utm_source=fixture#gravita');b.line.on.focusin();
+  assert.equal(b.line.children[0].href,'/?utm_source=fixture&lang=pl#gravita');
+  b.setLocation('/#ostinato');b.line.on.pointerover();assert.equal(b.line.children[0].href,'/?lang=pl#ostinato');
 });
 
 for(const [input,expected] of [['it-IT','it'],['ko-KR','ko'],['id-ID','id'],['pl-PL','pl'],['hi-IN','hi'],['en-GB','en'],['de-AT','de'],['ar-EG','ar']]){
-  test('ordered browser regional preference '+input+' selects '+expected,()=>{
-    const b=boot({search:'',browserLanguages:['unsupported',input,'tr']});
-    assert.equal(b.hub.locale,expected);assert.equal(b.location.searchParams.get('lang'),expected);
-    assert.equal(b.doc.documentElement.dir,expected==='ar'?'rtl':'ltr');
+  test('ordered browser regional preference '+input+' stands for '+expected,()=>{
+    const b=offered({browserLanguages:['unsupported',input,'tr']},expected==='en'?null:expected);
+    assert.equal(b.hub.localeFromBrowser(),expected);
+    b.hub.changeLocale(expected);
+    assert.equal(b.hub.locale,expected);assert.equal(b.doc.documentElement.dir,expected==='ar'?'rtl':'ltr');
   });
 }
 
@@ -242,24 +318,24 @@ for(const alias of ['zh-Hans','zh-CN','zh-SG','zh-Hans-CN','zh-Hans-SG','ZH-hans
   test('explicit Simplified Chinese '+alias+' normalizes in URL, storage and browser preferences',()=>{
     assert.equal(boot({search:'?lang='+alias}).hub.locale,'zh-Hans');
     assert.equal(boot({search:'',stored:alias,browserLanguages:['fr-FR']}).hub.locale,'zh-Hans');
-    const b=boot({search:'',browserLanguages:[alias,'ko-KR']});
+    const b=offered({browserLanguages:[alias,'ko-KR']},'zh-Hans');b.line.children[0].on.click(click());
     assert.equal(b.hub.locale,'zh-Hans');assert.equal(b.location.searchParams.get('lang'),'zh-Hans');
   });
 }
 
 for(const unsupported of ['zh','zh-TW','zh-HK','zh-MO','zh-Hant','zh-Hant-TW','zh-Hant-CN']){
   test('Traditional or unspecified Chinese '+unsupported+' does not imply Simplified Chinese',()=>{
-    assert.equal(boot({search:'',browserLanguages:[unsupported,'pl-PL']}).hub.locale,'pl');
-    assert.equal(boot({search:'',browserLanguages:[unsupported]}).hub.locale,'tr');
-    assert.equal(boot({search:'',stored:unsupported,browserLanguages:['ko-KR']}).hub.locale,'ko');
-    assert.equal(boot({search:'?lang='+unsupported,stored:'zh-Hans'}).hub.locale,'tr');
+    offered({browserLanguages:[unsupported,'pl-PL']},'pl');
+    offered({browserLanguages:[unsupported]},null);
+    offered({stored:unsupported,browserLanguages:['ko-KR']},'ko');
+    assert.equal(boot({search:'?lang='+unsupported,stored:'zh-Hans'}).hub.locale,'en');
   });
 }
 
 test('a non-array browser language source uses navigator.language; malformed entries are skipped',()=>{
-  assert.equal(boot({search:'',browserLanguage:'fr-CA'}).hub.locale,'fr');
-  assert.equal(boot({search:'',browserLanguages:[null,17,'zh-TW','ko-KR']}).hub.locale,'ko');
-  assert.equal(boot({search:'',browserLanguages:[],browserLanguage:'fr-CA'}).hub.locale,'tr');
+  offered({browserLanguage:'fr-CA'},'fr');
+  offered({browserLanguages:[null,17,'zh-TW','ko-KR']},'ko');
+  offered({browserLanguages:[],browserLanguage:'fr-CA'},null);
 });
 
 test('prepaint and runtime honour saved appearance and follow system changes only in system mode',()=>{
@@ -464,7 +540,7 @@ for(const locale of locales){
 test('an unknown language opens the default page without an error',()=>{
   for(const value of ['xx','','%00','constructor','__proto__','<b>']){
     const b=boot({search:'?lang='+encodeURIComponent(value),hash:'',stored:'de'});
-    assert.equal(b.hub.locale,'tr',value);assert.equal(b.pages.size,8);assert.ok(b.pages.get('pg-holding').active);
+    assert.equal(b.hub.locale,'en',value);assert.equal(b.pages.size,8);assert.ok(b.pages.get('pg-holding').active);
   }
 });
 
