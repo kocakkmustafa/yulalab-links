@@ -130,7 +130,7 @@ Telefon, `/lifeos/auth/` ile başlayan bir bağlantıyı tarayıcı yerine uygul
 - Değerlerin tek yeri `.github/ci/app-links.json` dosyasıdır. `null` olan değerin dosyası hiç yoktur ve adresi 404 verir; yarım dosya oluşamaz. İkisi de `null` iken özellik kapalıdır.
 - `playAppSigningSha256`, Play Console'daki **uygulama imzalama anahtarı** sertifikasının SHA-256 değeridir; yükleme anahtarı ya da hata ayıklama anahtarı değildir.
 - Açmak ya da kapatmak: değeri yaz (ya da `null` yap), üreticiyi koş, çıkan her dosyayı birlikte commit'le. `_headers`, CSP özeti ve `_headers` makbuzu birlikte yenilenir.
-- Dosyalardan biri açıkken uygulaması olmayan telefon için `/lifeos/auth/confirm` sayfası da sunulur (14 dil; kaynağı `.github/app-links/confirm.html`).
+- Dosyalardan biri açıkken uygulaması olmayan telefon için `/lifeos/auth/confirm` sayfası da sunulur (14 dil; adreste `lang` yoksa İngilizce ve ziyaretçinin dilinde tek satır; kaynağı `.github/app-links/confirm.html`).
 - `app-links-states.py` kapalı, yalnız Apple, yalnız Android ve ikisi açık durumlarını uydurma değerlerle depo kopyasında kurar; bütün sözleşmeler her durumda yeşil olmalıdır. `--worker` aynı durumları gerçek bir yerel Worker'da sorar.
 
 ```bash

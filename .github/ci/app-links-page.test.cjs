@@ -10,7 +10,8 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const LOCALES=['tr','en','es-419','pt-BR','de','fr','ja','ar','it','ko','id','pl','hi','zh-Hans'];
 
 function open(search,languages=['en-US']){
-  const nodes={text:{},computer:{},get:{},open:{hidden:true,href:'/'}};
+  const nodes={text:{},computer:{},get:{},open:{hidden:true,href:'/'},title:{focus(){ nodes.title.focused=true; }},
+    line:{hidden:true,addEventListener(_,act){ nodes.line.click=act; }}};
   const document={documentElement:{},getElementById:id=>nodes[id]};
   vm.runInNewContext(script,{window:{location:{search}},document,navigator:{languages},URLSearchParams});
   return {...nodes,root:document.documentElement};
@@ -37,7 +38,7 @@ test('anything else gives no app button and shows no part of the address',()=>{
   }
 });
 
-test('14 languages: from the address first, then from the device, English otherwise',()=>{
+test('14 languages: from the address; without one English, and one line offers the language of the device',()=>{
   const seen=new Set();
   for(const code of LOCALES){
     const page=open('?token_hash=abc&type=signup&lang='+code);
@@ -52,9 +53,36 @@ test('14 languages: from the address first, then from the device, English otherw
   }
   assert.equal(seen.size,LOCALES.length*5,'no text is missing or shared');
   for(const [device,code] of [['de-AT','de'],['es-ES','es-419'],['pt-PT','pt-BR'],['zh-CN','zh-Hans'],['nl-NL','en']]){
-    assert.equal(open('',[device]).root.lang,code);
+    for(const search of ['','?lang=constructor','?lang=']){
+      const page=open(search,[device]);
+      assert.equal(page.root.lang,'en',search);
+      assert.equal(page.line.hidden,code==='en',device);
+      if(code!=='en') assert.equal(page.line.lang,code);
+    }
+    assert.equal(open('?lang=tr',[device]).line.hidden,true,'the address has decided');
   }
-  assert.equal(open('?lang=constructor',['nl','pl']).root.lang,'pl');
+  assert.equal(open('?lang=constructor',['nl','pl']).line.lang,'pl');
+});
+
+test('the line changes the page in place and keeps the code for the app',()=>{
+  const hub=fs.readFileSync(path.join(__dirname,'../../index.html'),'utf8');
+  const lines=JSON.parse(hub.match(/const READ_HERE = (\{[\s\S]*?\n\});/)[1]);
+  for(const code of LOCALES.filter(code=>code!=='en')){
+    const page=open('?token_hash=abc&type=signup',[code]);
+    assert.equal(page.line.textContent,lines[code][0],'the sentence of the hub');
+    assert.equal(page.line.dir,code==='ar'?'rtl':'ltr');
+    assert.equal(page.line.href,'?token_hash=abc&type=signup&lang='+code);
+    let stopped=0;
+    page.line.click({metaKey:true,preventDefault(){ stopped++; }});
+    assert.equal(stopped,0,'a new tab opens the address itself');
+    page.line.click({preventDefault(){ stopped++; }});
+    assert.equal(stopped,1);
+    assert.equal(page.root.lang,code);
+    assert.equal(page.text.textContent,open('?token_hash=abc&type=signup&lang='+code).text.textContent);
+    assert.equal(page.line.hidden,true);
+    assert.equal(page.title.focused,true);
+    assert.equal(page.open.href,'io.supabase.lifeos://login-callback?token_hash=abc&type=signup');
+  }
 });
 
 test('the page loads nothing, sends no referrer and stays out of search',()=>{
