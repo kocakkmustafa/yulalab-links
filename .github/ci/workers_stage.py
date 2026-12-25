@@ -53,19 +53,29 @@ def load_config(name=PREVIEW):
     return check_config(json.loads("\n".join(line for line in lines if not line.strip().startswith("//"))), name)
 
 
-def content_type_rules(names, redirects):
-    """`/*` is HTML, because every unknown address answers with 404.html. Workers applies all matching rules in
-    byte order of their address and joins a header set twice, so each exception first takes that type away (`!`).
-    A redirect has no body and gets no type."""
-    out = [f"/*\n  Content-Type: {HTML}\n"]
+def content_type_rules(headers, names, redirects):
+    """`headers` (text of `_headers`) with a type for every address. `/*` is HTML, because every unknown address answers
+    with 404.html. Workers applies all matching rules in byte order of their address and joins a header set twice, so
+    each exception first takes that type away (`!`). Our own redirects get no type; those Workers makes by itself
+    (/404.html, /index ...) keep the one of `/*`, without a body. An address that has a block keeps its one block."""
+    rules = {"/*": [f"  Content-Type: {HTML}"]}
     for name in sorted(names):
         if name.endswith(".html") or name in ("_headers", "_redirects"):
             continue
         if name not in OTHER_TYPES:
             raise SystemExit(f"workers_stage.py: no Content-Type is known for {name}, it would be served as HTML")
         kind = OTHER_TYPES[name]
-        out.append(f"/{name}\n  ! Content-Type\n" + (f"  Content-Type: {kind}\n" if kind else ""))
-    return "\n" + "".join(out + [f"{source}\n  ! Content-Type\n" for source in redirects])
+        rules["/" + name] = ["  ! Content-Type"] + ([f"  Content-Type: {kind}"] if kind else [])
+    rules.update((source, ["  ! Content-Type"]) for source in redirects)
+    lines = headers.rstrip("\n").split("\n")
+    for address, new in rules.items():
+        if address not in lines:
+            lines.append(address)
+        end = lines.index(address) + 1
+        while end < len(lines) and lines[end].startswith(" "):
+            end += 1
+        lines[end:end] = new
+    return "\n".join(lines) + "\n"
 
 
 def stage(target):
@@ -77,9 +87,10 @@ def stage(target):
     with (target / "_redirects").open("a", encoding="utf-8") as f:
         f.write("".join(f"{source}/ {to} {status}\n" for source, to, status in rules) + "/index.html / 200\n")
     names = [str(p.relative_to(target)) for p in target.rglob("*") if p.is_file()]
-    with (target / "_headers").open("a", encoding="utf-8") as f:
-        f.write(content_type_rules(names, [source + end for source, _to, _status in rules for end in ("", "/")]))
-        f.write(f"\nhttps://:worker.:account.workers.dev/*\n  X-Robots-Tag: {NOINDEX}\n")
+    headers = content_type_rules((target / "_headers").read_text(encoding="utf-8"), names,
+                                 [source + end for source, _to, _status in rules for end in ("", "/")])
+    (target / "_headers").write_text(
+        headers + f"\nhttps://:worker.:account.workers.dev/*\n  X-Robots-Tag: {NOINDEX}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

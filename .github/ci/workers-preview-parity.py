@@ -252,6 +252,8 @@ def compare(base, name=None, token=None):
         if headers.get("location") != location:
             diffs.append(("location", f"GET {path}", location, headers.get("location")))
         common(f"GET {path}", headers)
+        if file and (headers.get("content-type") or "").lower() != TYPES[file]:
+            diffs.append(("type", f"GET {path}", TYPES[file], headers.get("content-type")))
         if file and body != (root / file).read_bytes():
             diffs.append(("content", f"GET {path}", f"bytes of {file}", f"{len(body)} other bytes"))
     etag = ask(base, "GET", "/", name)[1].get("etag")
@@ -383,7 +385,7 @@ BREAKS = [
      "robots", f"[{LIVE_NAME}] GET /"),
     ("another content type", append("_headers", "\n/robots.txt\n  ! Content-Type\n  Content-Type: text/html\n"),
      "type", "GET /robots.txt"),
-    ("no rule names the type of a page", edit("_headers", f"/*\n  Content-Type: {workers_stage.HTML}\n", ""), "type", "rule for GET /"),
+    ("no rule names the type of a page", edit("_headers", f"  Content-Type: {workers_stage.HTML}\n", ""), "type", "rule for GET /"),
     ("the rule names another charset", edit("_headers", workers_stage.HTML, "text/html; charset=iso-8859-9"), "type", "GET /"),
     ("a redirect gets a type", edit("_headers", "/lo\n  ! Content-Type\n", ""), "type", "GET /lo"),
     ("a header line that Cloudflare ignores", append("_headers", f"\n/x\n  X-Long: {'x' * 2000}\n"), "package", "_headers"),
