@@ -175,6 +175,7 @@ test('a store address with the number of another app is refused as a whole, whoe
 test('the same app under another country, name or language of the store is still accepted', async () => {
   for (const [slug, kind, url] of [['lifeos', 'ios', 'https://apps.apple.com/tr/app/lifeos-personal-life-tracker/id6771527233'],
     ['lifeos', 'ios', 'https://apps.apple.com/app/id6771527233?l=tr'], ['ostinato', 'ios', 'https://apps.apple.com/de/app/id6794717868'],
+    ['lifeos', 'ios', 'https://apps.apple.com/US/app/id6771527233/'],
     ['lifeos', 'android', 'https://play.google.com/store/apps/details?id=com.mustafakaankocak.lifeos&hl=tr']]) {
     const data = clone(), s = data.products.find(x => x.slug === slug).surfaces.find(x => x.kind === kind);
     Object.assign(s, {url, status: 'live', verifiedAt: TODAY, expiresAt: day(TODAY, 30)});
@@ -193,6 +194,22 @@ test('a device clock before the day of the copy still opens the page, with the s
     b.response(clone()); await flush();
     assert.equal(b.hub.state, 'network', clock);
     assert.deepEqual(b.active(), ['pg-lo'], clock);
+  }
+});
+
+test('with a clock that stands too early, the day of the read registry decides what has expired and what is new', async () => {
+  const late = day(LAST, 9);
+  for (const clock of ['2020-01-01T00:00:00Z', IN_WINDOW]) {
+    // Everything in it ended before its own day: no store link is shown as current any more.
+    const old = boot({clock}); old.response({...clone(), asOf: late}); await flush();
+    assert.equal(old.hub.state, 'network', clock);
+    assert.deepEqual(Object.values(renderedStores(old.hub)).filter(Boolean), [], clock);
+    // An entry newer than the copy is taken, so a store link that was withdrawn goes away.
+    const data = {...clone(), asOf: day(TODAY, 3)}, p = data.products.find(x => x.slug === 'ostinato');
+    p.updatedAt = data.asOf; p.surfaces = p.surfaces.filter(s => s.kind !== 'ios');
+    const b = boot({clock}); b.response(data); await flush();
+    assert.equal(b.hub.state, 'network', clock);
+    assert.ok(!renderedStores(b.hub)['ostinato/ios'], clock);
   }
 });
 

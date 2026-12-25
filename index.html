@@ -8,7 +8,7 @@
 <title>Yula Lab — Bağlantılar</title>
 <meta name="description" content="Yula Lab ürün dizini: güncellik durumuyla ürün ve mağaza bağlantıları.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-xN2mMHB+l1/ZbOZFHtEy+oR8WTEZaRMYuiQw1oQX/qM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-2urCnZwBwuGSYMd1mmm2+KgAIadiP6RPpAG4AZwd7ng='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -2053,7 +2053,9 @@ function currentDateWindow(verifiedAt, expiresAt, asOf){
     && verifiedAt <= expiresAt && verifiedAt <= asOf && asOf <= expiresAt;
 }
 function storeAppOf(kind, url){
-  if(kind === 'ios') return (/^(?:\/[a-z]{2})?\/app(?:\/[^/]+)?\/id(\d+)$/.exec(url.pathname) || [])[1];
+  if(kind === 'ios') return (/^(?:\/[a-z]{2})?\/app(?:\/[^/]+)?\/id(\d+)\/?$/i.exec(url.pathname) || [])[1];
+  const test = /^\/apps\/testing\/([\w.]+)\/?$/.exec(url.pathname);
+  if(test) return test[1];
   const ids = url.searchParams.getAll('id');
   return url.pathname === '/store/apps/details' && ids.length === 1 ? ids[0] : undefined;
 }
@@ -2150,9 +2152,8 @@ function normaliseProduct(record, asOf){
 }
 function normaliseRegistry(data, now){
   if(!data || !Array.isArray(data.products)) throw new Error('registry products missing');
-  // A device clock can stand before the day this copy was made; that day has certainly begun.
-  const deviceDate = siteDate(now);
-  const asOf = deviceDate < FALLBACK_REGISTRY_META.verifiedAt ? FALLBACK_REGISTRY_META.verifiedAt : deviceDate;
+  // A device clock can stand too early; the day this copy and the day the read registry were made have certainly begun.
+  const asOf = [siteDate(now), FALLBACK_REGISTRY_META.verifiedAt, canonicalDate(data.asOf) ? data.asOf : ''].sort().pop();
   const seen = new Set();
   const known = [];
   data.products.forEach(function(record){
