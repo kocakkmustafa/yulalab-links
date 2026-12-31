@@ -8,7 +8,7 @@
 <title>Yula Lab — Links</title>
 <meta name="description" content="Yula Lab product directory: product and store links with their verification status.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-/sN1WIEgUUkWeWckmQ3dWjMa6L55WSv8jaRbHGvYKZ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-9PZjFZLA0xZ+cXRDGLRRdp10K6Sj4bYYpHCTo2KhNac='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -229,7 +229,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #0A0A0A;outline-offset:3p
 .sb-url-sub{
   font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   font-size:9px;letter-spacing:.12em;
-  opacity:.55;margin-top:4px;
+  opacity:.85;margin-top:4px;
 }
 
 /* Social grid */
@@ -252,12 +252,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #0A0A0A;outline-offset:3p
 }
 .sb-tile:hover{background:var(--ink);color:var(--bg)}
 .sb-tile.soon{
-  background:repeating-linear-gradient(45deg,var(--bg) 0,var(--bg) 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px);
+  background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);
   color:var(--ink-3);
   cursor:not-allowed;
   pointer-events:none;
 }
-.sb-tile.soon:hover{background:repeating-linear-gradient(45deg,var(--bg) 0,var(--bg) 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px);color:var(--ink-3)}
+.sb-tile.soon:hover{background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);color:var(--ink-3)}
 .sb-tile-icon{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:18px;height:18px}
 .sb-tile-text{display:flex;flex-direction:column;min-width:0;flex:1}
 .sb-tile-name{
@@ -296,7 +296,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #0A0A0A;outline-offset:3p
   font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   font-size:10px;letter-spacing:.14em;text-transform:uppercase;
 }
-.sb-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;opacity:.7}
+.sb-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;opacity:.85}
 .sb-foot a:hover{opacity:1}
 .sb-ask{display:none;padding:20px 24px;border-top:1.5px solid var(--ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 html[data-visit-question] .sb-ask{display:block}
@@ -342,8 +342,9 @@ html[data-visit-question] .sb-ask{display:block}
   transition:background .15s,color .15s;
 }
 .sb-platbtn:hover{background:var(--ink);color:var(--bg)}
+.sb-platbtn:hover .sb-platbtn-s{color:inherit}
 .sb-platbtn.soon{
-  background:repeating-linear-gradient(45deg,var(--bg) 0,var(--bg) 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px);
+  background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);
   color:var(--ink-3);
   cursor:not-allowed;
   pointer-events:none;
@@ -434,6 +435,9 @@ body{background:var(--links-bg);color:var(--links-ink)}
 .noscript-meta{color:var(--links-muted)}
 .sb-root{--bg:var(--links-bg);--ink:var(--links-ink);--ink-2:var(--links-muted);--ink-3:var(--links-subtle);--line:var(--links-line)}
 a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* The ring needs 3:1 against what it is drawn on: around a filled card it takes the page's ink, on a tile and in the band it sits inside. */
+.sb-url:focus-visible,.sb-prod:focus-visible,.sb-platbtn:focus-visible,.sb-back:focus-visible{outline-color:var(--links-ink)}
+.sb-tile:focus-visible,.sb-band select:focus-visible{outline-offset:-4px}
 .sb-appearance{display:inline-flex;gap:8px;align-items:center;max-width:100%;min-width:0}
 .sb-appearance select{max-width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid currentColor;background:var(--links-bg);color:var(--links-ink);font:inherit;cursor:pointer}
 .noscript-links,.noscript-meta{color:var(--links-muted)}
@@ -2392,7 +2396,7 @@ function brandHTML(brandKey){
       <a class="sb-url" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="background:${b.color};color:#0A0A0A" aria-label="${esc(b.displayUrl)}">
         <div>
           <div class="sb-url-name" dir="ltr">${esc(b.displayUrl)}</div>
-          <div class="sb-url-sub" style="opacity:.65">${isolatedTextHTML(b.urlSub)}</div>
+          <div class="sb-url-sub" style="opacity:.85">${isolatedTextHTML(b.urlSub)}</div>
         </div>
         <span style="font-size:22px" aria-hidden="true">→</span>
       </a>

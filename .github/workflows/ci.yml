@@ -56,6 +56,8 @@ jobs:
         run: |
           node --test .github/ci/locale-contract.test.cjs
           python3 .github/ci/locale-html-contract.py
+      - name: Small faint text keeps 4.5:1 on every ground, in both themes
+        run: node --test .github/ci/contrast.test.cjs
       - name: Validate the release-trigger build ignore and PR title gate (WEB-057)
         run: python3 -B -O .github/ci/test-netlify-ignore.py
       - name: Validate Netlify hosting and package parity
