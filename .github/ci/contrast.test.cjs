@@ -82,3 +82,30 @@ test('the text on a striped tile is readable against the darkest stripe, in both
     }
   }
 });
+
+// Pointed at, a store button turns ink with the page colour as text: its second line has to turn with it.
+test('the second line of a store button stays readable while it is pointed at, in both themes', () => {
+  const muted = {
+    light: one(/:root\{--links-bg:[^}]*--links-muted:(#[0-9A-Fa-f]{6})/, 'light --links-muted'),
+    dark: one(/:root\[data-theme="dark"\]\{[^}]*--links-muted:(#[0-9A-Fa-f]{6})/, 'dark --links-muted'),
+  };
+  one(/(\.sb-platbtn:hover\{background:var\(--ink\);color:var\(--bg\)\})/, 'hover rule of the button');
+  const follows = /\.sb-platbtn:hover \.sb-platbtn-s\{color:inherit\}/.test(html);
+  for (const [theme, [page, ink]] of Object.entries(themes)) {
+    const got = ratio(rgb(follows ? page : muted[theme]), rgb(ink), 1);
+    assert.ok(got >= 4.5, `${theme}, second line on hover: ${got.toFixed(2)}:1`);
+  }
+});
+
+// A focus ring is drawn in the element's own text colour. Where that colour is the ground around it, the ring is lost
+// (WCAG 2.2, 1.4.11: 3:1).
+test('the focus ring shows on the filled cards, the tiles and the language and theme choice', () => {
+  assert.match(html, /\.sb-url:focus-visible,\.sb-prod:focus-visible\{outline-color:var\(--links-ink\)\}/,
+    'the ring around a filled card takes the page ink');
+  for (const [theme, [page, ink]] of Object.entries(themes)) {
+    const got = ratio(rgb(ink), rgb(page), 1);
+    assert.ok(got >= 3, `${theme}, ring around a card: ${got.toFixed(2)}:1`);
+  }
+  assert.match(html, /\.sb-tile:focus-visible,\.sb-band select:focus-visible\{outline-offset:-\d+px\}/,
+    'on a tile and in the band the ring is drawn inside, on the element\'s own ground');
+});

@@ -342,6 +342,7 @@ html[data-visit-question] .sb-ask{display:block}
   transition:background .15s,color .15s;
 }
 .sb-platbtn:hover{background:var(--ink);color:var(--bg)}
+.sb-platbtn:hover .sb-platbtn-s{color:inherit}
 .sb-platbtn.soon{
   background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);
   color:var(--ink-3);
@@ -434,6 +435,9 @@ body{background:var(--links-bg);color:var(--links-ink)}
 .noscript-meta{color:var(--links-muted)}
 .sb-root{--bg:var(--links-bg);--ink:var(--links-ink);--ink-2:var(--links-muted);--ink-3:var(--links-subtle);--line:var(--links-line)}
 a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* The ring needs 3:1 against what it is drawn on: around a filled card it takes the page's ink, on a tile and in the band it sits inside. */
+.sb-url:focus-visible,.sb-prod:focus-visible{outline-color:var(--links-ink)}
+.sb-tile:focus-visible,.sb-band select:focus-visible{outline-offset:-4px}
 .sb-appearance{display:inline-flex;gap:8px;align-items:center;max-width:100%;min-width:0}
 .sb-appearance select{max-width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid currentColor;background:var(--links-bg);color:var(--links-ink);font:inherit;cursor:pointer}
 .noscript-links,.noscript-meta{color:var(--links-muted)}
