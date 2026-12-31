@@ -100,7 +100,7 @@ test('the second line of a store button stays readable while it is pointed at, i
 // A focus ring is drawn in the element's own text colour. Where that colour is the ground around it, the ring is lost
 // (WCAG 2.2, 1.4.11: 3:1).
 test('the focus ring shows on the filled cards, the tiles and the language and theme choice', () => {
-  assert.match(html, /\.sb-url:focus-visible,\.sb-prod:focus-visible\{outline-color:var\(--links-ink\)\}/,
+  assert.match(html, /\.sb-url:focus-visible,\.sb-prod:focus-visible[^{]*\{outline-color:var\(--links-ink\)\}/,
     'the ring around a filled card takes the page ink');
   for (const [theme, [page, ink]] of Object.entries(themes)) {
     const got = ratio(rgb(ink), rgb(page), 1);
@@ -108,4 +108,17 @@ test('the focus ring shows on the filled cards, the tiles and the language and t
   }
   assert.match(html, /\.sb-tile:focus-visible,\.sb-band select:focus-visible\{outline-offset:-\d+px\}/,
     'on a tile and in the band the ring is drawn inside, on the element\'s own ground');
+});
+
+// Focus and pointer together: a control that takes the page colour as its text when pointed at would draw its ring in the
+// page colour. Each one takes the page ink for the ring, or draws it inside itself.
+test('the focus ring stays while the pointer is on the same control', () => {
+  const named = (pattern, what) => one(pattern, what).split(',').map((s) => s.trim().replace(':focus-visible', ''));
+  const inked = named(/\n([^{}\n]*)\{outline-color:var\(--links-ink\)\}/, 'the outline-color rule');
+  const inside = named(/\n([^{}\n]*)\{outline-offset:-\d+px\}/, 'the inside ring rule');
+  const flipped = [...html.matchAll(/\n(\.[\w-]+):hover\{[^}]*\bcolor:var\(--bg\)/g)].map((m) => m[1]);
+  assert.ok(flipped.length >= 3, `controls that turn over on hover: ${flipped.join(' ')}`);
+  for (const control of flipped) {
+    assert.ok(inked.includes(control) || inside.includes(control), `${control}: the ring is lost under the pointer`);
+  }
 });
