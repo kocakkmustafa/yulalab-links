@@ -58,3 +58,27 @@ test('the faint text is readable on every product colour', () => {
     }
   }
 });
+
+// The tiles without a link are striped. The stripe is see-through, so the tile needs a solid colour of its own under it:
+// without one the colour of the frame behind (the ink) shows through every second stripe.
+test('the text on a striped tile is readable against the darkest stripe, in both themes', () => {
+  const rules = [...html.matchAll(/\.sb-(?:tile|platbtn)\.soon(?::hover)?\{([^}]*)\}/g)].map((m) => m[1])
+    .filter((body) => body.includes('repeating-linear-gradient'));
+  assert.ok(rules.length >= 3, `striped rules found: ${rules.length}`);
+  const subtle = {
+    light: one(/:root\{--links-bg:[^}]*--links-subtle:(#[0-9A-Fa-f]{6})/, 'light --links-subtle'),
+    dark: one(/:root\[data-theme="dark"\]\{[^}]*--links-subtle:(#[0-9A-Fa-f]{6})/, 'dark --links-subtle'),
+  };
+  const [stripeAlpha] = [Number(one(/rgba\(10,10,10,(\.\d+)\) 8px/, 'stripe alpha'))];
+  for (const body of rules) {
+    const solid = /16px\)\s*var\(--bg\)\s*;/.test(body);
+    for (const [theme, [page, ink]] of Object.entries(themes)) {
+      const under = rgb(solid ? page : ink);
+      const stripe = under.map((v, i) => rgb('#0A0A0A')[i] * stripeAlpha + v * (1 - stripeAlpha));
+      for (const ground of [rgb(page), stripe]) {
+        const got = ratio(rgb(subtle[theme]), ground, 1);
+        assert.ok(got >= 4.5, `${theme}, striped tile: ${got.toFixed(2)}:1`);
+      }
+    }
+  }
+});

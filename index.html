@@ -252,12 +252,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #0A0A0A;outline-offset:3p
 }
 .sb-tile:hover{background:var(--ink);color:var(--bg)}
 .sb-tile.soon{
-  background:repeating-linear-gradient(45deg,var(--bg) 0,var(--bg) 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px);
+  background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);
   color:var(--ink-3);
   cursor:not-allowed;
   pointer-events:none;
 }
-.sb-tile.soon:hover{background:repeating-linear-gradient(45deg,var(--bg) 0,var(--bg) 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px);color:var(--ink-3)}
+.sb-tile.soon:hover{background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);color:var(--ink-3)}
 .sb-tile-icon{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:18px;height:18px}
 .sb-tile-text{display:flex;flex-direction:column;min-width:0;flex:1}
 .sb-tile-name{
@@ -343,7 +343,7 @@ html[data-visit-question] .sb-ask{display:block}
 }
 .sb-platbtn:hover{background:var(--ink);color:var(--bg)}
 .sb-platbtn.soon{
-  background:repeating-linear-gradient(45deg,var(--bg) 0,var(--bg) 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px);
+  background:repeating-linear-gradient(45deg,transparent 0,transparent 8px,rgba(10,10,10,.04) 8px,rgba(10,10,10,.04) 16px) var(--bg);
   color:var(--ink-3);
   cursor:not-allowed;
   pointer-events:none;
