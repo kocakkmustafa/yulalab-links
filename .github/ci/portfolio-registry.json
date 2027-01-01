@@ -1,9 +1,9 @@
 {
   "generatedAt": "static",
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-29",
   "schema": {
     "version": 2,
-    "notes": "asOf is the site-zone date (Europe/Istanbul) this file was generated for. For every claim whose expiresAt is before asOf, the exporter removes the narration: statementTr, statementEn, scopeTr and scopeEn are empty strings, figures and figureWords are removed, publishableAsPresentTense is false, presentation is \"withheld\" and withheldReason is \"verification-window-closed\"; id, claimState, source, owner, verifiedAt and expiresAt are kept. The file can go stale after asOf (a claim can lapse after the build): a consumer MUST NOT show a claim statement or figure when expiresAt < today (site zone) and must treat presentation \"withheld\" as no statement. CI (export-public-registry --check) fails when a claim lapsed after asOf while the file still carries its statement; fix: regenerate with `npm run export:registry` and commit. storeAddresses lists, per product and store, the addresses a store holds per language as read on verifiedAt: a field is {state:\"set\",url} (an address was read) or {state:\"empty\"} (the field was read and is empty). A record with notRead true means that store was not read at all (no languages, no version, no dates): it says nothing about whether the store has addresses, and a consumer must show neither \"available\" nor \"not available\" for it. In storeAddresses, a field is state set (an address), empty (read and empty) or notRecorded (a mail address, not a page); a consumer shows an address for set and nothing for the other two; a store with notRead true was not read."
+    "notes": "asOf is the site-zone date (Europe/Istanbul) this file was generated for. For every claim whose expiresAt is before asOf, the exporter removes the narration: statementTr, statementEn, scopeTr and scopeEn are empty strings, figures and figureWords are removed, publishableAsPresentTense is false, presentation is \"withheld\" and withheldReason is \"verification-window-closed\"; id, subjectTr, subjectEn (the topic only, never a statement or a figure), claimState, source, owner, verifiedAt and expiresAt are kept. The file can go stale after asOf (a claim can lapse after the build): a consumer MUST NOT show a claim statement or figure when expiresAt < today (site zone) and must treat presentation \"withheld\" as no statement. CI (export-public-registry --check) fails when a claim lapsed after asOf while the file still carries its statement; fix: regenerate with `npm run export:registry` and commit. storeAddresses lists, per product and store, the addresses a store holds per language as read on verifiedAt: a field is {state:\"set\",url} (an address was read) or {state:\"empty\"} (the field was read and is empty). A record with notRead true means that store was not read at all (no languages, no version, no dates): it says nothing about whether the store has addresses, and a consumer must show neither \"available\" nor \"not available\" for it. In storeAddresses, a field is state set (an address), empty (read and empty) or notRecorded (a mail address, not a page); a consumer shows an address for set and nothing for the other two; a store with notRead true was not read."
   },
   "products": [
     {
@@ -37,9 +37,11 @@
       "claims": [
         {
           "id": "braavolabs-primitive-count",
+          "subjectTr": "Konu: yapı taşı türlerinin sayısı",
+          "subjectEn": "Subject: number of building block types",
           "claimState": "source_verified",
           "verificationMethod": "source_review",
-          "buildOrCommit": "braavolabs/platform@99109610bc52 (main, temiz ağaç, 2026-11-14)",
+          "buildOrCommit": "braavolabs/platform@d23b607042c3 (main, temiz ağaç, 2026-12-29; v0.2.13 etiketinde de aynı)",
           "publishableAsPresentTense": true,
           "figures": [
             "9"
@@ -57,33 +59,37 @@
           "scopeTr": "Primitif tipi/adı sayısı; kombinasyon uzayının büyüklüğü değil.",
           "scopeEn": "The number of primitive types by name; not the size of the combination space.",
           "owner": "braavolabs",
-          "verifiedAt": "2026-11-14",
-          "expiresAt": "2027-01-13"
+          "verifiedAt": "2026-12-29",
+          "expiresAt": "2027-02-19"
         },
         {
           "id": "braavolabs-provider-count",
+          "subjectTr": "Konu: desteklenen yapay zekâ sağlayıcılarının sayısı",
+          "subjectEn": "Subject: number of supported AI providers",
           "claimState": "source_verified",
           "verificationMethod": "source_review",
-          "buildOrCommit": "braavolabs/platform@99109610bc52 (main, temiz ağaç, 2026-11-14)",
+          "buildOrCommit": "braavolabs/platform@d23b607042c3 (main, temiz ağaç, 2026-12-29; v0.2.13 etiketinde de aynı)",
           "publishableAsPresentTense": true,
           "figures": [
             "14"
           ],
-          "statementTr": "14 LLM sağlayıcısı (BYOK) — 2026-11-14 itibarıyla.",
-          "statementEn": "14 LLM providers (BYOK) — as of 2026-11-14.",
+          "statementTr": "14 LLM sağlayıcısı (BYOK) — 2026-12-29 itibarıyla.",
+          "statementEn": "14 LLM providers (BYOK) — as of 2026-12-29.",
           "evidenceKind": "source-code-verified",
-          "source": "ventures/braavolabs/platform/packages/api/src/services/ai-client.ts (AIProviderType, PROVIDER_MODELS)",
+          "source": "ventures/braavolabs/platform/packages/api/src/services/ai-client.ts (AIProviderType, PROVIDER_DEFAULT_MODELS)",
           "scopeTr": "Desteklenen sağlayıcı sayısı; her sağlayıcının her modelinin aynı kalitede test edildiği iddiası değil.",
           "scopeEn": "The number of supported providers; not a claim that every model from every provider is tested to the same standard.",
           "owner": "braavolabs",
-          "verifiedAt": "2026-11-14",
-          "expiresAt": "2027-01-13"
+          "verifiedAt": "2026-12-29",
+          "expiresAt": "2027-02-19"
         },
         {
           "id": "braavolabs-combination-space",
+          "subjectTr": "Konu: bir çalıştırmadaki adım sınırı",
+          "subjectEn": "Subject: limit of steps in one run",
           "claimState": "source_verified",
           "verificationMethod": "source_review",
-          "buildOrCommit": "braavolabs/platform@99109610bc52 (main, temiz ağaç, 2026-11-14)",
+          "buildOrCommit": "braavolabs/platform@d23b607042c3 (main, temiz ağaç, 2026-12-29; v0.2.13 etiketinde de aynı)",
           "publishableAsPresentTense": true,
           "statementTr": "Geniş (şablonsuz) birleşim uzayı — sistemde sabit bir adım/derinlik tavanı var (MAX_STEPS_PER_RUN=50), matematiksel olarak sınırsız değil.",
           "statementEn": "An open-ended (template-free) combination space — the system has a fixed step/depth cap (MAX_STEPS_PER_RUN=50), not mathematically unlimited.",
@@ -92,8 +98,8 @@
           "scopeTr": "Teknik kapasite tavanı; kullanıcı deneyimindeki pratik çeşitlilik iddiası değil.",
           "scopeEn": "A technical capacity ceiling; not a claim about the practical variety a user experiences.",
           "owner": "braavolabs",
-          "verifiedAt": "2026-11-14",
-          "expiresAt": "2027-01-13"
+          "verifiedAt": "2026-12-29",
+          "expiresAt": "2027-02-19"
         }
       ],
       "privacyUrl": "/privacy/braavolabs",
@@ -102,7 +108,7 @@
       "deleteAccountSource": "https://braavolabs.com/legal/account-deletion (readback 2026-12-22, YL-012 read 11:52-12:02: 308 to https://www.braavolabs.com/legal/account-deletion, 200, English, right page; status code, final address and language only; earlier public HTTP readback on 2026-12-04T00:03:37Z (Europe/Istanbul date 2026-12-04): redirected to https://www.braavolabs.com/legal/account-deletion with 200; status code and final address only, page content not read)",
       "deleteAccountVerifiedAt": "2026-12-22",
       "deleteAccountExpiresAt": "2027-02-20",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-29"
     },
     {
       "slug": "lifeos",
@@ -135,9 +141,11 @@
       "claims": [
         {
           "id": "lifeos-on-device-encryption",
+          "subjectTr": "Konu: cihazdaki veritabanının şifrelenmesi",
+          "subjectEn": "Subject: encryption of the on-device database",
           "claimState": "source_verified",
           "verificationMethod": "source_review",
-          "buildOrCommit": "lifeos/app@8e7e10ecaa74 (develop, temiz ağaç, 2026-11-14)",
+          "buildOrCommit": "lifeos/app@2832a7f77e72 (main, temiz ağaç, 2026-12-29; v1.6.1-30 etiketinde de aynı)",
           "publishableAsPresentTense": true,
           "figures": [
             "AES-256"
@@ -149,15 +157,15 @@
           "scopeTr": "Şifreleme mekanizması ve anahtar üretimi; 'SQLCipher' adı artık o kütüphanenin kendisi değil, sqlite3mc'nin SQLCipher-uyumlu modu (PRAGMA cipher='sqlcipher') — işlevsel olarak aynı, isimlendirme tarihsel.",
           "scopeEn": "The encryption mechanism and key generation; the name 'SQLCipher' no longer refers to that literal library but to sqlite3mc's SQLCipher-compatible mode (PRAGMA cipher='sqlcipher') — functionally the same, the naming is historical.",
           "owner": "lifeos",
-          "verifiedAt": "2026-11-14",
-          "expiresAt": "2027-01-13"
+          "verifiedAt": "2026-12-29",
+          "expiresAt": "2027-02-19"
         }
       ],
       "privacyUrl": "/privacy/lifeos",
       "supportUrl": "/support",
       "deleteAccountUrl": "/delete-account/lifeos",
       "deleteAccountSource": "src/app/[locale]/delete-account/lifeos/page.tsx (own-site route in this repository)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-29"
     },
     {
       "slug": "gravita",
