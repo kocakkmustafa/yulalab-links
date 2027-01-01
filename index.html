@@ -8,7 +8,7 @@
 <title>Yula Lab — Links</title>
 <meta name="description" content="Yula Lab product directory: product and store links with their verification status.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-e5MHV0rja1VBUuLRKQyFK1iG3ad2fz5tIKwCEmWL6t4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-tHH34/LEBYl7WEe71674Ruw/lQ47Rhjksvky0pWNXFY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -2295,7 +2295,7 @@ function holdingHTML(){
 
       <a class="sb-url" href="${siteUrl('')}" target="_blank" rel="noopener noreferrer" aria-label="yulalab.com">
         <div>
-          <div class="sb-url-name" dir="ltr">yulalab.com</div>
+          <div class="sb-url-name" dir="ltr" lang="en">yulalab.com</div>
           <div class="sb-url-sub">${t('homePortfolio')}</div>
         </div>
         <span style="font-size:22px" aria-hidden="true">→</span>
@@ -2346,7 +2346,7 @@ function platBtnHTML(kind, url, state){
     return `<a class="sb-platbtn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${label}">
       <span class="sb-platbtn-icon" aria-hidden="true">${icon}</span>
       <div class="sb-platbtn-text">
-        <div class="sb-platbtn-n">${n}</div>
+        <div class="sb-platbtn-n" lang="en">${n}</div>
         <div class="sb-platbtn-s">${label}</div>
       </div>
     </a>`;
@@ -2358,7 +2358,7 @@ function platBtnHTML(kind, url, state){
   return `<div class="sb-platbtn soon" aria-label="${ariaLabel}">
     <span class="sb-platbtn-icon" aria-hidden="true">${icon}</span>
     <div class="sb-platbtn-text">
-      <div class="sb-platbtn-n">${n}</div>
+      <div class="sb-platbtn-n" lang="en">${n}</div>
       <div class="sb-platbtn-s">${subText}</div>
     </div>
   </div>`;
@@ -2367,7 +2367,7 @@ function platBtnHTML(kind, url, state){
 function brandHTML(brandKey){
   const b = PRODUCTS_BY_KEY[brandKey];
   const meta = STAMP_BRAND_META[brandKey];
-  const upperName = b.name.toLocaleUpperCase(locale);
+  const upperName = b.name.toUpperCase();
   const number = String(PORTFOLIO_ORDER.indexOf(brandKey) + 1).padStart(2,'0');
   const tagline = b.line2 ? esc(b.tagline) + '<br>' + esc(b.line2) : esc(b.tagline);
   return `<div class="sb-root" style="--accent:${b.color}">
@@ -2391,7 +2391,7 @@ function brandHTML(brandKey){
 
       <a class="sb-url" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="background:${b.color};color:#0A0A0A" aria-label="${esc(b.displayUrl)}">
         <div>
-          <div class="sb-url-name" dir="ltr">${esc(b.displayUrl)}</div>
+          <div class="sb-url-name" dir="ltr" lang="en">${esc(b.displayUrl)}</div>
           <div class="sb-url-sub" style="opacity:.65">${isolatedTextHTML(b.urlSub)}</div>
         </div>
         <span style="font-size:22px" aria-hidden="true">→</span>
