@@ -698,3 +698,14 @@ test('both exact script digests are pinned in HTML and Netlify headers; attribut
   assert.equal(redirects.length,16);
   assert.ok(!html.includes('locale:\'tr\', page:'));assert.ok(/var ENABLED = false;/.test(inline));
 });
+
+test('names and addresses shown in capitals are marked English, so a Turkish page writes no dotted capitals',()=>{
+  const b=boot({locale:'tr'});
+  for(const [start,count] of [[/<span class="sb-tile-name"[^>]*>/g,1],[/<div class="sb-prod-name"><bdi[^>]*>/g,1],
+    [/<div class="sb-url-name"[^>]*>/g,2],[/<div class="sb-platbtn-n"[^>]*>/g,2],[/<span dir="ltr"[^>]*>(?=[^<]*\/projects\/)/g,1]]){
+    const found=b.app.innerHTML.match(start)||[];
+    assert.ok(found.length>=count,start.source+' not found');
+    for(const tag of found)assert.ok(tag.includes('lang="en"'),tag);
+  }
+  assert.ok(b.app.innerHTML.includes('● LIFEOS')&&!b.app.innerHTML.includes('● LİFEOS'));
+});

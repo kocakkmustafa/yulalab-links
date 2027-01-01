@@ -8,7 +8,7 @@
 <title>Yula Lab — Links</title>
 <meta name="description" content="Yula Lab product directory: product and store links with their verification status.">
 <meta name="robots" content="index,follow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-tHH34/LEBYl7WEe71674Ruw/lQ47Rhjksvky0pWNXFY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5eE7tYnU8V3XCqa06PCsqpr11e2EPXTyH1sDz29EkgY=' 'sha256-on23hwQ0kmo+ww7BLJg52TUfdgI8R71qPYwTmnVp/s8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://yulalab.com; connect-src https://yulalab.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -2256,7 +2256,7 @@ function tileHTML(brand, social){
     return `<a class="sb-tile" href="${esc(social.url(handle))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(social.name)} ${esc(social.handle(handle))}">
       <span class="sb-tile-icon" aria-hidden="true">${ICON[social.key]}</span>
       <span class="sb-tile-text">
-        <span class="sb-tile-name">${esc(social.name)}</span>
+        <span class="sb-tile-name" lang="en">${esc(social.name)}</span>
         <span class="sb-tile-handle">${esc(social.handle(handle))}</span>
       </span>
     </a>`;
@@ -2264,7 +2264,7 @@ function tileHTML(brand, social){
     return `<div class="sb-tile soon" aria-label="${esc(social.name)} — ${t('notListed')}">
       <span class="sb-tile-icon" aria-hidden="true">${ICON[social.key]}</span>
       <span class="sb-tile-text">
-        <span class="sb-tile-name">${esc(social.name)}</span>
+        <span class="sb-tile-name" lang="en">${esc(social.name)}</span>
         <span class="sb-tile-handle">${t('notListed')}</span>
       </span>
     </div>`;
@@ -2316,11 +2316,11 @@ function holdingHTML(){
             <span class="sb-prod-tag" style="color:${p.color}">${esc(t('numberLabel'))} ${String(i+1).padStart(2,'0')}</span>
             <span class="sb-prod-mark">↗</span>
           </div>
-          <div class="sb-prod-name"><bdi dir="ltr">${esc(p.name)}</bdi></div>
+          <div class="sb-prod-name"><bdi dir="ltr" lang="en">${esc(p.name)}</bdi></div>
           <div class="sb-prod-sub">${esc(p.sub)}</div>
           <div class="sb-prod-foot">
             <span>${esc(p.type)}</span>
-            <span dir="ltr">${esc(p.displayUrl)}</span>
+            <span dir="ltr" lang="en">${esc(p.displayUrl)}</span>
           </div>
         </a>`;
       }).join('')}
